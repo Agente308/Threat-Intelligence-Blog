@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genesis Stealer V5 — Threat Intel / Agente 308</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #080a0d;
+      --bg2:      #0d1117;
+      --bg3:      #131920;
+      --bg4:      #1a2130;
+      --border:   #1e2a38;
+      --border2:  #253040;
+      --text:     #c9d4df;
+      --dim:      #5a6a7a;
+      --dim2:     #8a99aa;
+      --accent:   #e05c43;
+      --accent2:  #ff7a5c;
+      --blue:     #4d9fff;
+      --green:    #3ecf6b;
+      --yellow:   #f0b429;
+      --purple:   #9d7cf0;
+      --mono:     'JetBrains Mono', monospace;
+      --sans:     'Syne', sans-serif;
+      --radius:   8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(8,10,13,0.96);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .site-id {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .12em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .site-id .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 4px; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+    .bracket { color: var(--accent); }
+    nav { display: flex; gap: 32px; align-items: center; }
+    nav a {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim2);
+      letter-spacing: .06em;
+      transition: color .15s;
+    }
+    nav a:hover { color: var(--text); text-decoration: none; }
+
+    /* ── LAYOUT ── */
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px 100px;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      grid-template-rows: auto 1fr;
+      gap: 0 48px;
+      align-items: start;
+    }
+
+    /* ── REPORT HEADER ── */
+    .report-header {
+      grid-column: 1 / -1;
+      padding: 52px 0 44px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: end;
+    }
+    .report-header-left {}
+    .report-header-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      margin-bottom: 20px;
+      transition: color .15s;
+    }
+    .back-link:hover { color: var(--text); text-decoration: none; }
+    .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tlp {
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .06em;
+      font-weight: 600;
+    }
+    .tlp-clear { background: rgba(62,207,107,.08); color: var(--green); border: 1px solid rgba(62,207,107,.2); }
+    .severity-critical {
+      background: rgba(224,92,67,.12);
+      color: #ff7a5c;
+      border: 1px solid rgba(224,92,67,.3);
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .date { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+    .report-title {
+      font-size: clamp(36px, 5vw, 62px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      margin-bottom: 12px;
+    }
+    .report-title span { color: var(--accent); }
+    .report-subtitle { color: var(--dim2); font-size: 14px; font-family: var(--mono); line-height: 1.6; }
+
+    /* ── RISK SCORE WIDGET ── */
+    .risk-widget {
+      background: linear-gradient(135deg, rgba(224,92,67,.08), rgba(224,92,67,.03));
+      border: 1px solid rgba(224,92,67,.25);
+      border-radius: 12px;
+      padding: 24px 28px;
+      text-align: center;
+      min-width: 160px;
+    }
+    .risk-score { font-size: 56px; font-weight: 700; color: var(--accent); line-height: 1; font-family: var(--mono); }
+    .risk-label { font-family: var(--mono); font-size: 11px; color: var(--dim2); letter-spacing: .1em; margin-top: 4px; }
+    .risk-sub { font-size: 12px; color: var(--accent2); font-family: var(--mono); margin-top: 6px; }
+
+    /* ── TAGS ── */
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim2);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 4px;
+      transition: border-color .15s, color .15s;
+    }
+    .tag:hover { border-color: var(--border2); color: var(--text); }
+
+    /* ── MAIN CONTENT ── */
+    .content { min-width: 0; }
+    .content section { margin-bottom: 60px; }
+    .content h2 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #e6edf3;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(224,92,67,.08);
+      border: 1px solid rgba(224,92,67,.2);
+      padding: 3px 9px;
+      border-radius: 5px;
+      letter-spacing: .04em;
+    }
+    .content h3 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--dim2);
+      margin: 28px 0 12px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .content p { color: var(--text); line-height: 1.85; margin-bottom: 14px; font-size: 15px; }
+
+    /* ── TABLES ── */
+    .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: var(--radius); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: var(--bg3); }
+    tbody tr { border-top: 1px solid var(--border); transition: background .1s; }
+    tbody tr:first-child { border-top: none; }
+    tbody tr:hover { background: rgba(255,255,255,.02); }
+    th {
+      padding: 10px 16px;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    td { padding: 10px 16px; vertical-align: top; color: var(--text); }
+    td:first-child { color: var(--dim2); font-family: var(--mono); font-size: 12px; }
+    td code { background: rgba(255,255,255,.05); padding: 1px 5px; border-radius: 3px; }
+
+    /* info table */
+    .info-table { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+    .info-table table { margin: 0; }
+    .info-table .table-wrap { margin: 0; border: none; border-radius: 0; }
+    .info-table td:first-child { width: 170px; background: var(--bg3); white-space: nowrap; font-size: 12px; }
+    .info-table td:last-child { word-break: break-all; }
+
+    /* ── CODE ── */
+    pre {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #7ec8e3;
+      line-height: 1.75;
+    }
+    p code, li code {
+      background: rgba(78,200,227,.08);
+      border: 1px solid rgba(78,200,227,.15);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #7ec8e3;
+    }
+
+    /* ── SUMMARY BOX ── */
+    .summary-box {
+      background: rgba(224,92,67,.05);
+      border: 1px solid rgba(224,92,67,.2);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .summary-box p { margin: 0; }
+
+    /* ── LISTS ── */
+    .content ul, .content ol {
+      color: var(--text);
+      padding-left: 20px;
+      line-height: 2;
+      margin-bottom: 14px;
+    }
+    .content li { margin-bottom: 2px; }
+    .content li strong { color: #e6edf3; }
+
+    /* ── TTPs GRID ── */
+    .ttp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+    }
+    .ttp {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      transition: border-color .15s, background .15s;
+    }
+    .ttp:hover { border-color: var(--border2); background: var(--bg3); }
+    .ttp-id {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--blue);
+      margin-bottom: 4px;
+      letter-spacing: .03em;
+    }
+    .ttp-tactic {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 3px;
+    }
+    .ttp-name { display: block; font-size: 12px; color: var(--text); line-height: 1.4; }
+
+    /* ── IOC BLOCKS ── */
+    .ioc-grid { display: grid; gap: 10px; }
+    .ioc-block {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #7ec8e3;
+      word-break: break-all;
+      line-height: 1.9;
+    }
+    .ioc-label {
+      display: block;
+      font-size: 10px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── FUNCTION MAP ── */
+    .fn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .fn-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fn-name { font-family: var(--mono); font-size: 11px; color: var(--purple); }
+    .fn-desc { font-size: 12px; color: var(--dim2); line-height: 1.4; }
+
+    /* ── BADGES ── */
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-family: var(--mono); font-size: 11px; font-weight: 600; }
+    .badge-red { background: rgba(224,92,67,.12); color: #ff7a5c; border: 1px solid rgba(224,92,67,.25); }
+    .badge-yellow { background: rgba(240,180,41,.1); color: var(--yellow); border: 1px solid rgba(240,180,41,.2); }
+    .badge-green { background: rgba(62,207,107,.08); color: var(--green); border: 1px solid rgba(62,207,107,.2); }
+    .badge-blue { background: rgba(77,159,255,.08); color: var(--blue); border: 1px solid rgba(77,159,255,.2); }
+
+    /* ── CALL CHAIN ── */
+    .call-chain {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--purple);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    .call-chain code { color: #c8a9fa; }
+
+    /* ── EXFIL CHAIN ── */
+    .exfil-chain { display: flex; gap: 10px; align-items: stretch; margin: 16px 0; flex-wrap: wrap; }
+    .exfil-step {
+      flex: 1;
+      min-width: 140px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      position: relative;
+    }
+    .exfil-step.primary { border-color: rgba(62,207,107,.3); }
+    .exfil-step.fallback1 { border-color: rgba(240,180,41,.3); }
+    .exfil-step.fallback2 { border-color: rgba(224,92,67,.25); }
+    .exfil-num { font-family: var(--mono); font-size: 10px; color: var(--dim); margin-bottom: 6px; }
+    .exfil-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .exfil-url { font-family: var(--mono); font-size: 11px; color: var(--dim2); word-break: break-all; line-height: 1.5; }
+    .exfil-badge { font-family: var(--mono); font-size: 10px; margin-bottom: 8px; }
+
+    /* ── SIDEBAR ── */
+    .sidebar { position: sticky; top: 72px; }
+    .sidebar-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 14px;
+    }
+    .sidebar-card h4 {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Quick stats */
+    .stat { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; gap: 8px; }
+    .stat-label { color: var(--dim2); flex: 1; }
+    .stat-value { font-family: var(--mono); font-size: 12px; color: var(--text); text-align: right; }
+    .stat-bar-wrap { margin-bottom: 14px; }
+    .stat-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim2); margin-bottom: 6px; }
+    .stat-bar-label span:last-child { font-family: var(--mono); color: var(--text); }
+    .stat-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; border-radius: 2px; }
+
+    /* Nav */
+    .sidebar-card ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-card ul li a {
+      font-size: 12px;
+      color: var(--dim2);
+      transition: color .15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      transition: background .15s, color .15s;
+    }
+    .sidebar-card ul li a:hover { color: var(--text); text-decoration: none; background: var(--bg3); }
+    .sidebar-card ul li a .nav-num { font-family: var(--mono); font-size: 10px; color: var(--accent); width: 20px; flex-shrink: 0; }
+
+    /* Capabilities mini list */
+    .cap-list { display: flex; flex-direction: column; gap: 6px; }
+    .cap-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--dim2);
+    }
+    .cap-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .cap-dot.high { background: var(--accent); }
+    .cap-dot.med { background: var(--yellow); }
+    .cap-dot.low { background: var(--green); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .footer-left { display: flex; align-items: center; gap: 10px; }
+    .footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: .6; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; padding: 0 20px 80px; }
+      .sidebar { display: none; }
+      .report-header { grid-template-columns: 1fr; }
+      .report-header-right { align-items: flex-start; }
+      .fn-grid { grid-template-columns: 1fr; }
+      .header-inner { padding: 0 20px; }
+      footer { padding: 20px; flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="site-id">
+      <span class="dot"></span>
+      <span class="bracket">[</span>
+      <span>THREAT INTEL</span>
+      <span class="bracket">]</span>
+    </div>
+    <nav>
+    </nav>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ── Report Header ── -->
+  <div class="report-header">
+    <div class="report-header-left">
+      <a href="index.html" class="back-link" id="back-link">← back to reports</a>
+      <script>
+        (function() {
+          var path = window.location.pathname;
+          var dir = path.substring(0, path.lastIndexOf('/') + 1);
+          document.getElementById('back-link').href = dir + 'index.html';
+        })();
+      </script>
+      <div class="meta-row">
+        <span class="tlp tlp-clear">TLP:CLEAR</span>
+        <span class="severity-critical">● CRITICAL</span>
+        <span class="date">2025 · Agente 308</span>
+      </div>
+      <h1 class="report-title">Genesis Stealer <span>V5</span></h1>
+      <p class="report-subtitle">Info-Stealer · Windows · MaaS · Electron/Node.js · Distribuido como cheat para CS2</p>
+      <div class="tags">
+        <span class="tag">InfoStealer</span>
+        <span class="tag">MaaS</span>
+        <span class="tag">Electron</span>
+        <span class="tag">Discord C2</span>
+        <span class="tag">Crypto Stealer</span>
+        <span class="tag">DPAPI</span>
+        <span class="tag">Windows</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">LSASS</span>
+      </div>
+    </div>
+    <div class="report-header-right">
+      <div class="risk-widget">
+        <div class="risk-score">9.8</div>
+        <div class="risk-label">CVSS SCORE</div>
+        <div class="risk-sub">CRÍTICO</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main Content ── -->
+  <main class="content">
+
+    <section id="summary">
+      <h2><span class="sec-num">01</span> Executive Summary</h2>
+      <div class="summary-box">
+        <p>Se analizó un binario de <strong>84 MB</strong> distribuido desde GoFile.io bajo el nombre <code>JlgexjRD Setup 2.1.1.exe</code>, presentado a víctimas potenciales como una herramienta para Counter-Strike 2. El archivo contiene un info-stealer de nivel profesional denominado internamente <strong>Genesis Version 5</strong>, identificado por el token <code>GENESIS-MONTHLY-96P04L6TEXG9</code>.</p>
+      </div>
+      <p>El malware está diseñado para el robo masivo de credenciales, cookies de sesión, tokens de Discord, billeteras de criptomonedas y datos del sistema. Toda la información robada se exfiltra a través de webhooks de Discord y un bucket de Cloudflare R2 controlado por el atacante.</p>
+      <p>El análisis incluyó análisis estático, extracción de capas, inspección de código JavaScript ofuscado y análisis dinámico en entorno aislado con interceptación de red. <strong>Ningún dato real fue expuesto al atacante durante el análisis.</strong></p>
+    </section>
+
+    <section id="sample">
+      <h2><span class="sec-num">02</span> Sample Information</h2>
+      <div class="info-table">
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><td>Nombre</td><td><code>JlgexjRD Setup 2.1.1.exe</code></td></tr>
+              <tr><td>SHA256</td><td><code>0866517162a82ae24d29ba2d949d9c790fd67e5559904efa122a38423030012f</code></td></tr>
+              <tr><td>Tamaño</td><td>84.12 MB (88,210,313 bytes)</td></tr>
+              <tr><td>Tipo</td><td>PE32 — NSIS Installer</td></tr>
+              <tr><td>Clasificación VT</td><td><span class="badge badge-red">Password Stealer</span></td></tr>
+              <tr><td>Familia</td><td>Info Stealer / Password Stealer</td></tr>
+              <tr><td>Nombre interno</td><td><code>Genesis Version 5</code></td></tr>
+              <tr><td>Identificador</td><td><code>GENESIS-MONTHLY-96P04L6TEXG9</code></td></tr>
+              <tr><td>Distribución</td><td>Discord · GoFile.io</td></tr>
+              <tr><td>Vector inicial</td><td>Ingeniería social — cheat/hack para CS2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="fase1">
+      <h2><span class="sec-num">03</span> Fase 1 — Identificación Inicial (VirusTotal)</h2>
+      <p>Los metadatos del PE revelaron comportamiento malicioso antes de ejecutarlo:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Indicador</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td><code>peexe</code></td><td>Ejecutable Windows estándar</td></tr>
+            <tr><td><code>overlay</code></td><td>Datos adjuntos al final del binario (7z empaquetado)</td></tr>
+            <tr><td><code>calls-wmi</code></td><td>Uso de Windows Management Instrumentation</td></tr>
+            <tr><td><code>detect-debug-environment</code></td><td>Anti-análisis activo</td></tr>
+            <tr><td>K7AntiVirus / K7GW</td><td>Clasificado como Password Stealer</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fase2">
+      <h2><span class="sec-num">04</span> Fase 2 — Análisis Estático de Strings</h2>
+      <p>Se extrajeron <strong>1,054,162 strings</strong> del binario, con <strong>93 indicadores positivos</strong> de comportamiento malicioso.</p>
+
+      <h3>Evasión y Anti-análisis</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Indicador</th><th>Hits</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td><code>AMSI</code></td><td>—</td><td>Bypass del Antimalware Scan Interface</td></tr>
+            <tr><td><code>ETW</code></td><td>37</td><td>Bypass de Event Tracing for Windows</td></tr>
+            <tr><td><code>GetTickCount</code></td><td>—</td><td>Anti-debug por timing</td></tr>
+            <tr><td><code>PEB / TEB</code></td><td>—</td><td>Acceso directo a estructuras internas del proceso</td></tr>
+            <tr><td><code>UPX</code></td><td>25</td><td>Posible empaquetado</td></tr>
+            <tr><td><code>UAC</code></td><td>23</td><td>Bypass o elevación de privilegios</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Criptografía detectada</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Algoritmo</th><th>Hits</th></tr></thead>
+          <tbody>
+            <tr><td>AES</td><td>28</td></tr>
+            <tr><td>RSA</td><td>22</td></tr>
+            <tr><td>DES</td><td>28</td></tr>
+            <tr><td>RC4</td><td>8</td></tr>
+            <tr><td>XOR</td><td>43</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Red y Movimiento Lateral</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Indicador</th><th>Hits</th><th>Función</th></tr></thead>
+          <tbody>
+            <tr><td><code>SMB</code></td><td>25</td><td>Movimiento lateral en red</td></tr>
+            <tr><td><code>RDP</code></td><td>28</td><td>Acceso remoto</td></tr>
+            <tr><td><code>TGT</code></td><td>29</td><td>Kerberos pass-the-ticket</td></tr>
+            <tr><td><code>SAM</code></td><td>27</td><td>Volcado de credenciales locales</td></tr>
+            <tr><td><code>WMI</code></td><td>24</td><td>Reconocimiento del sistema</td></tr>
+            <tr><td><code>DNS</code></td><td>27</td><td>Resolución de C2</td></tr>
+            <tr><td><code>VPN</code></td><td>21</td><td>Detección de entorno corporativo</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Capacidades adicionales de Stealer</h3>
+      <ul>
+        <li><code>SetClipboardData</code> — robo de portapapeles (wallets crypto)</li>
+        <li><code>FindFirstFile / FindNextFile</code> — enumeración de archivos</li>
+        <li><code>RegCreateKey, RegSetValue, RegOpenKey</code> — persistencia en registro</li>
+        <li><code>ShellExecute, CreateProcess</code> — ejecución de procesos</li>
+        <li><code>.ryk</code> — extensión del ransomware Ryuk (componente potencial adicional)</li>
+        <li><code>bot, rat, worm, drop</code> — capacidades adicionales presentes en strings</li>
+      </ul>
+    </section>
+
+    <section id="fase3">
+      <h2><span class="sec-num">05</span> Fase 3 — Extracción de Capas</h2>
+      <p>El ejecutable está estructurado en <strong>tres capas de empaquetado</strong>:</p>
+      <pre><code>JlgexjRD Setup 2.1.1.exe        [NSIS Installer — 84 MB]
+└── $PLUGINSDIR/app-64.7z        [7-Zip — 83.6 MB — 99% del contenido]
+    └── JlgexjRD.exe             [Aplicación Electron]
+        └── resources/app.asar   [Paquete Node.js]
+            └── 114503936e96c5b3.js  [Código principal del malware]</code></pre>
+      <p>El nombre del archivo JS (<code>114503936e96c5b3.js</code>) es un hash para dificultar la identificación manual. Herramientas usadas: 7-Zip para extracción NSIS/7z, <code>@electron/asar</code> para desempaquetar el código.</p>
+    </section>
+
+    <section id="fase4">
+      <h2><span class="sec-num">06</span> Fase 4 — Dependencias Node.js</h2>
+      <p>Módulos identificados en el <code>app.asar</code> que definen las capacidades reales del malware:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Módulo</th><th>Función maliciosa</th></tr></thead>
+          <tbody>
+            <tr><td><code>@primno/dpapi</code></td><td>Descifra contraseñas de Chrome/Edge/Brave vía Windows DPAPI</td></tr>
+            <tr><td><code>better-sqlite3 + sqlite3</code></td><td>Roba bases de datos de navegadores (cookies, passwords, historial)</td></tr>
+            <tr><td><code>systeminformation</code></td><td>Reconocimiento: CPU, GPU, red, procesos, usuarios, WiFi</td></tr>
+            <tr><td><code>aws-sdk</code></td><td>Exfiltración a infraestructura AWS (S3/DynamoDB)</td></tr>
+            <tr><td><code>ws</code></td><td>Canal WebSocket para C2 en tiempo real</td></tr>
+            <tr><td><code>browserify-aes</code></td><td>Cifrado AES de datos antes de exfiltrar</td></tr>
+            <tr><td><code>@exodus/scryptsy</code></td><td>Derivación de claves para robo de crypto wallets</td></tr>
+            <tr><td><code>adm-zip + archiver</code></td><td>Empaqueta datos robados en ZIP antes de enviar</td></tr>
+            <tr><td><code>socks + https-proxy-agent</code></td><td>Soporte para proxies y Tor</td></tr>
+            <tr><td><code>axios + node-fetch</code></td><td>Peticiones HTTP al C2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fase5">
+      <h2><span class="sec-num">07</span> Fase 5 — Análisis del Código Principal</h2>
+
+      <h3>Técnicas de ofuscación</h3>
+      <p>El archivo <code>114503936e96c5b3.js</code> utiliza un ofuscador de nivel profesional que supera herramientas automáticas como <code>js-deobfuscator</code> y <code>deobfuscate.io</code>. El análisis requirió inspección manual:</p>
+      <ul>
+        <li>Máquinas de estado con generadores (<code>function*</code>) — flujo no lineal, dependiente de runtime</li>
+        <li>Array de strings dinámico (<code>NTbM9bl</code>) con más de 1,300 entradas reconstruidas en ejecución</li>
+        <li>Variables con nombres aleatorios de 8+ caracteres sin semántica</li>
+        <li>Aritmética de enteros no lineal para reconstruir índices del array</li>
+        <li>Control flow flattening dentro de generadores con switches basados en sumas de variables</li>
+      </ul>
+
+      <h3>Entry point — función <code>_24ec4859</code></h3>
+      <p>Función principal que orquesta toda la ejecución. Secuencia de llamadas identificada:</p>
+      <div class="call-chain">
+        <pre style="background:none;border:none;border-left:none;padding:0;margin:0;"><code>_24ec4859()
+├── _286c2eb8()      // Enumerar usuarios del sistema
+├── _2837b0ba()      // Matar procesos de navegadores (15 targets)
+├── _7b5be298()      // Recolección de info del sistema → Discord webhook
+├── _7888dcd9()      // Robo de tokens Discord
+├── _320ceeea()      // Robo de Exodus Wallet
+├── _88f6aac8()      // Robo de wallets de navegador
+├── _8612518a()      // Envío de wallets al C2
+├── _3315865c()      // Búsqueda de backup codes Discord
+├── _9f887822()      // Decrypt Chromium v20+ (Python + LSASS)
+├── _097f227b()      // Procesamiento completo Firefox
+├── _af2d0fb3()      // Opera GX vía WebSocket CDP
+├── _f416e89f()      // Robo sesión Telegram Desktop
+├── _7598babf()      // Robo sesión Steam
+├── _f8a878d5()      // Robo sesión Minecraft/Lunar Client
+├── _36edc638()      // Robo datos Epic Games
+└── _a9fca36e()      // Evasión: exclusiones Defender, rename proceso</code></pre>
+      </div>
+
+      <h3>Mapa completo de funciones identificadas</h3>
+      <div class="fn-grid">
+        <div class="fn-item"><span class="fn-name">_7fc67bcb</span><span class="fn-desc">Robo principal de Firefox</span></div>
+        <div class="fn-item"><span class="fn-name">_923f9b64</span><span class="fn-desc">Extracción de datos de perfil Firefox individual</span></div>
+        <div class="fn-item"><span class="fn-name">_1c05e298</span><span class="fn-desc">Decrypt de logins de Firefox via NSS</span></div>
+        <div class="fn-item"><span class="fn-name">_62a02a01</span><span class="fn-desc">Decrypt de contraseñas Chrome/Opera vía DPAPI</span></div>
+        <div class="fn-item"><span class="fn-name">_bc9eca51</span><span class="fn-desc">Consultas a bases de datos SQLite de navegadores</span></div>
+        <div class="fn-item"><span class="fn-name">_e2437a82</span><span class="fn-desc">Extrae y procesa contraseñas de Chromium</span></div>
+        <div class="fn-item"><span class="fn-name">_5dac2571</span><span class="fn-desc">Extrae y procesa cookies de Chromium</span></div>
+        <div class="fn-item"><span class="fn-name">_b3550387</span><span class="fn-desc">Extrae autofill de Chromium</span></div>
+        <div class="fn-item"><span class="fn-name">_e6364beb</span><span class="fn-desc">Coordina extracción completa de datos de navegador</span></div>
+        <div class="fn-item"><span class="fn-name">_e7b4a98f</span><span class="fn-desc">Crea ZIP con datos de Firefox</span></div>
+        <div class="fn-item"><span class="fn-name">_b304dfdd</span><span class="fn-desc">Crea ZIP con datos de Chromium (Python path)</span></div>
+        <div class="fn-item"><span class="fn-name">_102a7986</span><span class="fn-desc">Detecta / instala Python silenciosamente</span></div>
+        <div class="fn-item"><span class="fn-name">_c8846412</span><span class="fn-desc">Verifica e instala dependencias Python</span></div>
+        <div class="fn-item"><span class="fn-name">_4963a662</span><span class="fn-desc">Genera script Python para Firefox NSS</span></div>
+        <div class="fn-item"><span class="fn-name">_b2ae9e47</span><span class="fn-desc">Sistema de upload (R2 → Gofile → TmpFiles)</span></div>
+        <div class="fn-item"><span class="fn-name">_42c7e896</span><span class="fn-desc">Envía embed a webhook de Discord</span></div>
+      </div>
+
+      <h3>Chromium v20+ decrypt (técnica avanzada)</h3>
+      <p>Para navegadores basados en Chromium 144+, el stealer implementa un mecanismo sofisticado de descifrado:</p>
+      <ul>
+        <li>Instala Python 3.12.10 silenciosamente desde python.org si no está presente</li>
+        <li>Genera un script Python auxiliar en <code>%TEMP%</code> para manejar NSS de Firefox</li>
+        <li>Usa <code>impersonate_lsass()</code> para obtener tokens del proceso LSASS</li>
+        <li>XOR key hardcodeada: <code>CCF8A1CEC56605B8517552BA1A2D061C03A29E90274FB2FCF59BA4B75C392390</code></li>
+        <li>Descifrado final vía NCrypt + DPAPI en cadena</li>
+      </ul>
+    </section>
+
+    <section id="capacidades">
+      <h2><span class="sec-num">08</span> Capacidades Confirmadas</h2>
+
+      <h3>Navegadores</h3>
+      <p>Chrome, Brave, Edge, Opera, Opera GX, Yandex, Vivaldi, Chromium, Firefox, y 6 navegadores adicionales. Datos robados: cookies, passwords, historial, autofill. Opera GX usa bypass vía WebSocket CDP.</p>
+
+      <h3>Aplicaciones target</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Target</th><th>Datos robados</th></tr></thead>
+          <tbody>
+            <tr><td>Discord</td><td>Tokens, badges, billing, guilds, perfil completo vía API v9</td></tr>
+            <tr><td>Steam</td><td>Session hijacking vía <code>loginusers.vdf</code></td></tr>
+            <tr><td>Telegram Desktop</td><td>Copia completa de <code>tdata/</code></td></tr>
+            <tr><td>Minecraft / Lunar Client</td><td>Session theft</td></tr>
+            <tr><td>Epic Games</td><td>Data exfiltration</td></tr>
+            <tr><td>Exodus Wallet</td><td>Seed phrase</td></tr>
+            <tr><td>34+ crypto wallets</td><td>Extensiones de navegador</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Sistema</h3>
+      <ul>
+        <li>WiFi passwords vía <code>netsh</code></li>
+        <li>Backup codes de Discord (busca en Downloads/Desktop/Documents)</li>
+        <li>Geolocalización vía <code>ip-api.com</code></li>
+        <li>Listado de procesos, software instalado, hardware completo</li>
+      </ul>
+
+      <h3>Persistencia</h3>
+      <pre><code>// VBScript en startup
+Path: %APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\startup.vbs
+
+Set WshShell = CreateObject("WScript.Shell")
+WshShell.Run chr(34) &amp; "[payload_path]" &amp; chr(34), 0, False</code></pre>
+
+      <h3>Exfiltración en cascada</h3>
+      <p>Tres métodos de upload con fallback automático:</p>
+      <div class="exfil-chain">
+        <div class="exfil-step primary">
+          <div class="exfil-num">01 — PRIMARIO</div>
+          <div class="exfil-name">Cloudflare R2</div>
+          <div class="exfil-url">uploads.kalygenesis.xyz</div>
+        </div>
+        <div class="exfil-step fallback1">
+          <div class="exfil-num">02 — FALLBACK</div>
+          <div class="exfil-name">GoFile.io</div>
+          <div class="exfil-url">store-[server].gofile.io</div>
+        </div>
+        <div class="exfil-step fallback2">
+          <div class="exfil-num">03 — FALLBACK 2</div>
+          <div class="exfil-name">TmpFiles.org</div>
+          <div class="exfil-url">tmpfiles.org/api/v1/upload</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ttps">
+      <h2><span class="sec-num">09</span> TTPs — MITRE ATT&amp;CK</h2>
+      <div class="ttp-grid">
+        <div class="ttp"><span class="ttp-id">T1562.001</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Disable/Modify Tools</span></div>
+        <div class="ttp"><span class="ttp-id">T1562.006</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">ETW Bypass</span></div>
+        <div class="ttp"><span class="ttp-id">T1003.001</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">LSASS Memory</span></div>
+        <div class="ttp"><span class="ttp-id">T1003.002</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">SAM</span></div>
+        <div class="ttp"><span class="ttp-id">T1539</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">Steal Web Session Cookie</span></div>
+        <div class="ttp"><span class="ttp-id">T1555.003</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">Credentials from Browsers</span></div>
+        <div class="ttp"><span class="ttp-id">T1552.001</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">Credentials In Files</span></div>
+        <div class="ttp"><span class="ttp-id">T1528</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">Steal App Access Token</span></div>
+        <div class="ttp"><span class="ttp-id">T1041</span><span class="ttp-tactic">Exfiltration</span><span class="ttp-name">Exfil Over C2</span></div>
+        <div class="ttp"><span class="ttp-id">T1567.002</span><span class="ttp-tactic">Exfiltration</span><span class="ttp-name">Exfil to Cloud Storage</span></div>
+        <div class="ttp"><span class="ttp-id">T1071.001</span><span class="ttp-tactic">Command & Control</span><span class="ttp-name">App Layer Protocol</span></div>
+        <div class="ttp"><span class="ttp-id">T1082</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">System Info Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1083</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">File & Directory Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1057</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">Process Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1016</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">Network Config Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1614.001</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">System Location Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1012</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">Query Registry</span></div>
+        <div class="ttp"><span class="ttp-id">T1060</span><span class="ttp-tactic">Persistence</span><span class="ttp-name">Registry Run Keys</span></div>
+        <div class="ttp"><span class="ttp-id">T1219</span><span class="ttp-tactic">Command & Control</span><span class="ttp-name">Remote Access Software</span></div>
+        <div class="ttp"><span class="ttp-id">T1021.001</span><span class="ttp-tactic">Lateral Movement</span><span class="ttp-name">RDP</span></div>
+        <div class="ttp"><span class="ttp-id">T1021.002</span><span class="ttp-tactic">Lateral Movement</span><span class="ttp-name">SMB/Windows Admin Shares</span></div>
+        <div class="ttp"><span class="ttp-id">T1558.003</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">Kerberoasting</span></div>
+      </div>
+    </section>
+
+    <section id="iocs">
+      <h2><span class="sec-num">10</span> Indicators of Compromise</h2>
+      <div class="ioc-grid">
+        <div class="ioc-block">
+          <span class="ioc-label">Hash — SHA256</span>
+          0866517162a82ae24d29ba2d949d9c790fd67e5559904efa122a38423030012f
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Dominios / C2</span>
+          api.voidcitizen.space<br>
+          kalygenesis.xyz<br>
+          uploads.kalygenesis.xyz
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Webhooks Discord (hardcodeados)</span>
+          discord.com/api/webhooks/1479893417776382182/[...]<br>
+          discord.com/api/webhooks/1485321976947019897/[...]
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Infraestructura de exfiltración — Cloudflare R2</span>
+          227efc002310e6abf829b4c6a393bd4a.r2.cloudflarestorage.com<br>
+          Bucket: uploads.kalygenesis.xyz<br>
+          AWS Key ID: ca2f23ad3117cebfc519bd3833f11a70
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Canal del operador — Telegram</span>
+          t.me/genesisproj
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Archivos / Artefactos</span>
+          114503936e96c5b3.js<br>
+          startup.vbs  →  %APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\<br>
+          uiazdhquj.py  →  %TEMP%\<br>
+          cold_[random8hex].exe  →  %TEMP%\<br>
+          X7G8JQW9LFH3YD2KP6ZTQ4VMX5N8WB1RHFJQ.txt
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">URLs de distribución</span>
+          store-eu-par-5.gofile.io/download/web/b4b993ff-e217-40e7-9a5f-b44ae1bf3054/JlgexjRD Setup 2.1.1.exe<br>
+          gofile.io/d/IfFkF8
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Python installer (dependencia silenciosa)</span>
+          python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe
+        </div>
+      </div>
+    </section>
+
+    <section id="conclusiones">
+      <h2><span class="sec-num">11</span> Conclusiones</h2>
+      <p>Genesis Stealer V5 representa un info-stealer de nivel profesional con capacidades que superan significativamente el promedio:</p>
+      <ol>
+        <li><strong>Alcance excepcional</strong> — roba datos de prácticamente toda la superficie digital: navegadores, Discord, Steam, Telegram, Minecraft, Epic Games, Exodus y 34+ extensiones de wallets crypto.</li>
+        <li><strong>Técnica avanzada</strong> — la implementación de descifrado para Chromium v20+ instalando Python silenciosamente e impersonando LSASS demuestra un nivel de desarrollo superior al promedio.</li>
+        <li><strong>Evasión efectiva</strong> — el ofuscador JavaScript supera herramientas automáticas, el bypass de Defender es funcional, y Discord como canal C2 dificulta el bloqueo en entornos corporativos.</li>
+        <li><strong>Infraestructura robusta</strong> — tres métodos de exfiltración en cascada garantizan que los datos lleguen al atacante incluso si un servicio falla.</li>
+        <li><strong>Operación activa (MaaS)</strong> — el canal <code>t.me/genesisproj</code> sugiere una operación en curso con clientes comprando el malware como servicio.</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+
+    <div class="sidebar-card">
+      <h4>Quick Stats</h4>
+      <div class="stat"><span class="stat-label">Riesgo</span><span class="badge badge-red">CRÍTICO</span></div>
+      <div class="stat"><span class="stat-label">Tipo</span><span class="stat-value">Info Stealer</span></div>
+      <div class="stat"><span class="stat-label">Plataforma</span><span class="stat-value">Windows</span></div>
+      <div class="stat"><span class="stat-label">Empaquetado</span><span class="stat-value">3 capas</span></div>
+      <div class="stat"><span class="stat-label">C2</span><span class="stat-value">Discord webhooks</span></div>
+      <div class="stat"><span class="stat-label">Strings</span><span class="stat-value">1,054,162</span></div>
+      <div class="stat"><span class="stat-label">IOC positivos</span><span class="stat-value">93</span></div>
+      <div class="stat"><span class="stat-label">Crypto wallets</span><span class="stat-value">34+</span></div>
+      <div class="stat"><span class="stat-label">Fase análisis</span><span class="badge badge-green">COMPLETO</span></div>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Cobertura de detección</h4>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Evasión</span><span>Alta</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:88%;background:var(--accent);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Alcance</span><span>Máximo</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:96%;background:var(--accent);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Persistencia</span><span>Media</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:55%;background:var(--yellow);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Ofuscación</span><span>Alta</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:82%;background:var(--accent);"></div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Secciones</h4>
+      <ul>
+        <li><a href="#summary"><span class="nav-num">01</span>Executive Summary</a></li>
+        <li><a href="#sample"><span class="nav-num">02</span>Sample Info</a></li>
+        <li><a href="#fase1"><span class="nav-num">03</span>VirusTotal</a></li>
+        <li><a href="#fase2"><span class="nav-num">04</span>Static Analysis</a></li>
+        <li><a href="#fase3"><span class="nav-num">05</span>Layer Extraction</a></li>
+        <li><a href="#fase4"><span class="nav-num">06</span>Node.js Deps</a></li>
+        <li><a href="#fase5"><span class="nav-num">07</span>Code Analysis</a></li>
+        <li><a href="#capacidades"><span class="nav-num">08</span>Capabilities</a></li>
+        <li><a href="#ttps"><span class="nav-num">09</span>MITRE TTPs</a></li>
+        <li><a href="#iocs"><span class="nav-num">10</span>IOCs</a></li>
+        <li><a href="#conclusiones"><span class="nav-num">11</span>Conclusiones</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Capacidades principales</h4>
+      <div class="cap-list">
+        <div class="cap-item"><span class="cap-dot high"></span>Browser credential theft</div>
+        <div class="cap-item"><span class="cap-dot high"></span>Discord token stealer</div>
+        <div class="cap-item"><span class="cap-dot high"></span>Crypto wallet drain</div>
+        <div class="cap-item"><span class="cap-dot high"></span>LSASS impersonation</div>
+        <div class="cap-item"><span class="cap-dot high"></span>DPAPI / NCrypt decrypt</div>
+        <div class="cap-item"><span class="cap-dot med"></span>Steam session hijack</div>
+        <div class="cap-item"><span class="cap-dot med"></span>Telegram data theft</div>
+        <div class="cap-item"><span class="cap-dot med"></span>WiFi password dump</div>
+        <div class="cap-item"><span class="cap-dot med"></span>Defender evasion</div>
+        <div class="cap-item"><span class="cap-dot low"></span>VBScript persistence</div>
+        <div class="cap-item"><span class="cap-dot low"></span>Geo-tracking</div>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+
+<footer>
+  <div class="footer-left">
+    <span class="footer-dot"></span>
+    <span>Agente 308 · Threat Intelligence</span>
+  </div>
+  <span>All research is original · Handle samples responsibly</span>
+</footer>
+
+</body>
+</html>

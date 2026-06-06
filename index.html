@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agente 308 — Threat Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #080a0d;
+      --bg2:     #0d1117;
+      --bg3:     #131920;
+      --bg4:     #1a2130;
+      --border:  #1e2a38;
+      --border2: #253040;
+      --text:    #c9d4df;
+      --dim:     #5a6a7a;
+      --dim2:    #8a99aa;
+      --accent:  #e05c43;
+      --accent2: #ff7a5c;
+      --blue:    #4d9fff;
+      --green:   #3ecf6b;
+      --yellow:  #f0b429;
+      --purple:  #9d7cf0;
+      --mono:    'JetBrains Mono', monospace;
+      --sans:    'Syne', sans-serif;
+      --radius:  8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(8,10,13,0.96);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .site-id {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .12em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+    .site-id .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 4px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+    .bracket { color: var(--accent); }
+    nav { display: flex; gap: 32px; align-items: center; }
+    nav a {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim2);
+      letter-spacing: .06em;
+      transition: color .15s;
+    }
+    nav a:hover { color: var(--text); text-decoration: none; }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 40px 72px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* hero-left es el contenedor de posicionamiento */
+    .hero-left {
+      position: relative;
+      padding-top: 210px; /* espacio reservado para imagen + eyebrow */
+    }
+
+    /* IMAGEN — completamente independiente, no afecta el flujo */
+    .hero-img {
+      position: absolute;
+      width: 450px;
+      height: auto;
+      top: 96px;   /* <- SUBE/BAJA la imagen */
+      left: -10px;  /* <- IZQ/DER la imagen */
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* EYEBROW — completamente independiente, no afecta el flujo */
+    .hero-eyebrow {
+      position: absolute;
+      top: 50px;  /* <- SUBE/BAJA el eyebrow */
+      left: 0px;   /* <- IZQ/DER el eyebrow */
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--accent);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 2;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 24px; height: 1px;
+      background: var(--accent);
+    }
+
+    /* Todo lo de abajo (nombre, bio, tags) fluye normal desde padding-top */
+    .hero-name {
+      font-size: clamp(36px, 5vw, 72px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.0;
+      letter-spacing: -.04em;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-name span { color: var(--accent); }
+    .hero-bio {
+      font-size: 15px;
+      color: var(--dim2);
+      line-height: 1.8;
+      max-width: 480px;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-bio strong { color: var(--text); font-weight: 500; }
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim2);
+      border: 1px solid var(--border2);
+      padding: 4px 12px;
+      border-radius: 4px;
+      background: var(--bg3);
+      letter-spacing: .04em;
+    }
+    .hero-tag.accent { color: var(--accent2); border-color: rgba(224,92,67,.3); background: rgba(224,92,67,.06); }
+    .hero-tag.blue { color: var(--blue); border-color: rgba(77,159,255,.3); background: rgba(77,159,255,.06); }
+    .hero-tag.green { color: var(--green); border-color: rgba(62,207,107,.3); background: rgba(62,207,107,.06); }
+
+    /* ── HERO RIGHT: STATS CARD ── */
+    .hero-right {}
+    .profile-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .profile-card-top {
+      background: linear-gradient(135deg, rgba(224,92,67,.10), rgba(77,159,255,.06));
+      border-bottom: 1px solid var(--border);
+      padding: 28px 28px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .avatar {
+      width: 64px; height: 64px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 2px solid rgba(224,92,67,.35);
+      display: block;
+    }
+    .profile-name { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -.02em; }
+    .profile-role { font-family: var(--mono); font-size: 12px; color: var(--dim2); margin-top: 2px; }
+    .profile-card-body { padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .pstat { display: flex; justify-content: space-between; align-items: center; }
+    .pstat-label { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+    .pstat-value { font-family: var(--mono); font-size: 13px; color: var(--text); }
+    .pstat-value.red { color: var(--accent2); }
+    .pstat-value.green { color: var(--green); }
+    .pstat-value.blue { color: var(--blue); }
+    .pstat-value.yellow { color: var(--yellow); }
+    .profile-divider { height: 1px; background: var(--border); margin: 4px 0; }
+    .badge-inline {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .badge-red { background: rgba(224,92,67,.12); color: var(--accent2); border: 1px solid rgba(224,92,67,.3); }
+    .badge-green { background: rgba(62,207,107,.1); color: var(--green); border: 1px solid rgba(62,207,107,.3); }
+    .badge-yellow { background: rgba(240,180,41,.1); color: var(--yellow); border: 1px solid rgba(240,180,41,.3); }
+    .badge-blue { background: rgba(77,159,255,.1); color: var(--blue); border: 1px solid rgba(77,159,255,.3); }
+
+    /* ── SECTION ── */
+    .section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 64px 40px;
+    }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .section-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: .08em;
+    }
+    .section-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.02em;
+    }
+    .section-count {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      margin-left: auto;
+    }
+
+    /* ── REPORT GRID ── */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+      gap: 20px;
+    }
+    .report-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color .2s, background .2s, transform .2s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+    .report-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .report-card.critical::before { background: linear-gradient(90deg, var(--accent), transparent); }
+    .report-card.high::before     { background: linear-gradient(90deg, var(--yellow), transparent); }
+    .report-card.medium::before   { background: linear-gradient(90deg, var(--blue), transparent); }
+    .report-card:hover {
+      border-color: var(--border2);
+      background: var(--bg3);
+      transform: translateY(-2px);
+      text-decoration: none;
+    }
+    .report-card:hover::before { opacity: 1; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card-severity {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 4px;
+      letter-spacing: .04em;
+    }
+    .sev-critical { background: rgba(224,92,67,.12); color: var(--accent2); border: 1px solid rgba(224,92,67,.3); }
+    .sev-high     { background: rgba(240,180,41,.10); color: var(--yellow); border: 1px solid rgba(240,180,41,.3); }
+    .sev-medium   { background: rgba(77,159,255,.10); color: var(--blue);   border: 1px solid rgba(77,159,255,.3); }
+    .card-type {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim2);
+      background: var(--bg4);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+    .card-score {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .card-score.yellow { color: var(--yellow); }
+    .card-score.blue   { color: var(--blue); }
+    .card-score-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: .08em;
+      text-align: right;
+      margin-top: 2px;
+    }
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.02em;
+      line-height: 1.2;
+    }
+    .card-title span { color: var(--accent); }
+    .card-desc { font-size: 13px; color: var(--dim2); line-height: 1.7; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: var(--bg);
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .card-date { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+    .card-link {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: gap .15s;
+    }
+    .report-card:hover .card-link { gap: 8px; }
+    .card-link svg { width: 12px; height: 12px; }
+
+    /* ── SKILL BARS ── */
+    .skills-section { border-top: 1px solid var(--border); }
+    .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    .skill-group-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim2);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .skill-item { margin-bottom: 16px; }
+    .skill-label-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .skill-label { font-size: 13px; color: var(--text); }
+    .skill-pct { font-family: var(--mono); font-size: 12px; color: var(--dim2); }
+    .skill-bar { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+    .skill-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: barGrow .8s ease-out forwards;
+      transform-origin: left;
+    }
+    @keyframes barGrow { from { width: 0 !important; } }
+    .skill-bar-fill.blue   { background: var(--blue); }
+    .skill-bar-fill.green  { background: var(--green); }
+    .skill-bar-fill.yellow { background: var(--yellow); }
+    .skill-bar-fill.purple { background: var(--purple); }
+
+    /* ── TOOLS ── */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .tool-pill {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tool-name { font-size: 13px; font-weight: 500; color: var(--text); }
+    .tool-cat  { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: .04em; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .footer-left { display: flex; align-items: center; gap: 12px; }
+    .footer-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 24px; }
+      .hero-right { order: -1; }
+      .report-grid { grid-template-columns: 1fr; }
+      .skills-grid { grid-template-columns: 1fr; gap: 32px; }
+      .section { padding: 48px 24px; }
+      .header-inner { padding: 0 24px; }
+      footer { padding: 20px 24px; flex-direction: column; gap: 8px; text-align: center; }
+    }
+
+    /* ── GENESIS CARD PEEK IMAGE ── */
+    .genesis-card {
+      overflow: visible !important;
+    }
+    .genesis-card:hover {
+      transform: none !important;
+    }
+    .genesis-peek-img {
+      position: absolute;
+      top: -100px;
+      right: -85px;
+      width: 170px;
+      height: auto;
+      pointer-events: none;
+      z-index: -1;
+      filter: drop-shadow(-4px 4px 10px rgba(157,124,240,0.4));
+    }
+    .section-count {
+      margin-left: 0 !important;
+      margin-right: auto !important;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-inner">
+    <div class="site-id">
+      <span class="dot"></span>
+      <span class="bracket">[</span>AGENTE<span class="bracket">_</span>308<span class="bracket">]</span>
+    </div>
+    <nav>
+      <a href="#reportes">Reportes</a>
+      <a href="#skills">Skills</a>
+      <a href="#herramientas">Herramientas</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-left">
+
+    <!-- ABSOLUTOS: imagen y eyebrow son independientes, no mueven nada -->
+    <img src="image.png" alt="" class="hero-img">
+    <div class="hero-eyebrow">Threat Intelligence Researcher</div>
+
+    <!-- FLUJO NORMAL: esto empieza desde padding-top del hero-left -->
+    <h1 class="hero-name">Agente <span>308</span></h1>
+    <p class="hero-bio">
+      Investigador independiente especializado en <strong>análisis de malware</strong>,
+      <strong>ingeniería inversa</strong> y <strong>threat intelligence</strong>.
+      Me enfoco en diseccionar amenazas activas
+      documentando sus mecanismos internos, infraestructura C2 y TTPs antes de que lleguen
+      a los feeds públicos.
+    </p>
+    <div class="hero-tags">
+      <span class="hero-tag accent">Malware Analysis</span>
+      <span class="hero-tag accent">Reverse Engineering</span>
+      <span class="hero-tag blue">Threat Intel</span>
+      <span class="hero-tag blue">OSINT</span>
+      <span class="hero-tag">MITRE ATT&amp;CK</span>
+      <span class="hero-tag">Go / C / C++</span>
+      <span class="hero-tag green">Ghidra</span>
+      <span class="hero-tag green">x64 Assembly</span>
+    </div>
+
+  </div>
+
+  <div class="hero-right">
+    <div class="profile-card">
+      <div class="profile-card-top">
+        <img class="avatar" src="default_avatar.png" alt="Agente 308">
+        <div>
+          <div class="profile-name">Agente 308</div>
+          <div class="profile-role">Independent Threat Researcher</div>
+        </div>
+      </div>
+      <div class="profile-card-body">
+        <div class="pstat">
+          <span class="pstat-label">Reportes publicados</span>
+          <span class="pstat-value blue">4</span>
+        </div>
+        <div class="pstat">
+          <span class="pstat-label">Familias cubiertas</span>
+          <span class="pstat-value">Stealer · RAT · Dropper</span>
+        </div>
+        <div class="pstat">
+          <span class="pstat-label">Campañas activas detectadas</span>
+          <span class="pstat-value red">4</span>
+        </div>
+        <div class="profile-divider"></div>
+        <div class="pstat">
+          <span class="pstat-label">Análisis más reciente</span>
+          <span class="pstat-value">Unicore.exe</span>
+        </div>
+        <div class="pstat">
+          <span class="pstat-label">Riesgo máximo reportado</span>
+          <span class="badge-inline badge-red">CRÍTICO 9.3</span>
+        </div>
+        <div class="pstat">
+          <span class="pstat-label">C2 en blockchain</span>
+          <span class="badge-inline badge-green">DOCUMENTADO</span>
+        </div>
+        <div class="pstat">
+          <span class="pstat-label">TLP</span>
+          <span class="pstat-value">WHITE — Público</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── REPORTES ── -->
+<section class="section" id="reportes">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Threat Intelligence Reports</h2>
+    <span class="section-count">4 reportes</span>
+  </div>
+  <div class="report-grid">
+
+    <a href="unicore-exe-threat-intel.html" class="report-card critical">
+      <div class="card-top">
+        <div><div class="card-meta">
+          <span class="card-severity sev-critical">CRÍTICO</span>
+          <span class="card-type">Dropper + RAT</span>
+        </div></div>
+        <div style="text-align:right">
+          <div class="card-score">9.3</div>
+          <div class="card-score-label">RISK SCORE</div>
+        </div>
+      </div>
+      <div class="card-title"><span>Unicore</span>.exe — Threat Intel</div>
+      <p class="card-desc">Dropper escrito en Go 1.25.x con payload fileless en memoria. Infraestructura C2 basada en smart contract Ethereum — resistente a takedowns. 9 capas de anti-análisis documentadas. Campaña activa distribuida como cheat de Fortnite.</p>
+      <div class="card-tags">
+        <span class="card-tag">Go 1.25.x</span><span class="card-tag">Fileless</span><span class="card-tag">Blockchain C2</span><span class="card-tag">Thread Hijacking</span><span class="card-tag">DPAPI</span><span class="card-tag">Anti-VM</span><span class="card-tag">Ethereum</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-date">2026 · SHA256: bce855d1…</span>
+        <span class="card-link">Ver reporte <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+      </div>
+    </a>
+
+    <a href="genesis-stealer-v5.html" class="report-card critical genesis-card" style="position:relative;">
+      <img class="genesis-peek-img" src="image2.png" alt="">
+      <div class="card-top">
+        <div><div class="card-meta">
+          <span class="card-severity sev-critical">CRÍTICO</span>
+          <span class="card-type">Infostealer</span>
+        </div></div>
+        <div style="text-align:right">
+          <div class="card-score">9.8</div>
+          <div class="card-score-label">RISK SCORE</div>
+        </div>
+      </div>
+      <div class="card-title"><span>Genesis</span> Stealer v5</div>
+      <p class="card-desc">Análisis de la quinta generación del infostealer Genesis. Exfiltración de credenciales de navegador, wallets de criptomonedas y sesiones activas. Mecanismos de persistencia y ofuscación avanzados.</p>
+      <div class="card-tags">
+        <span class="card-tag">Infostealer</span><span class="card-tag">Credentials</span><span class="card-tag">Browser Theft</span><span class="card-tag">Crypto Wallet</span><span class="card-tag">Persistence</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-date">2026 · Campaña activa</span>
+        <span class="card-link">Ver reporte <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+      </div>
+    </a>
+
+    <a href="raze-hack-malware.html" class="report-card high">
+      <div class="card-top">
+        <div><div class="card-meta">
+          <span class="card-severity sev-high">ALTO</span>
+          <span class="card-type">Hack Tool / RAT</span>
+        </div></div>
+        <div style="text-align:right">
+          <div class="card-score yellow">7.6</div>
+          <div class="card-score-label">RISK SCORE</div>
+        </div>
+      </div>
+      <div class="card-title"><span>Raze</span> Hack Malware</div>
+      <p class="card-desc">Herramienta de hacking disfrazada como utilidad legítima. Análisis de sus capacidades RAT, exfiltración de datos y distribución a través de foros y servidores de Discord de la escena gaming.</p>
+      <div class="card-tags">
+        <span class="card-tag">RAT</span><span class="card-tag">Discord</span><span class="card-tag">Gaming</span><span class="card-tag">Exfiltración</span><span class="card-tag">Hack Tool</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-date">2026 · Campaña activa</span>
+        <span class="card-link">Ver reporte <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+      </div>
+    </a>
+
+    <a href="uwuhax.html" class="report-card medium">
+      <div class="card-top">
+        <div><div class="card-meta">
+          <span class="card-severity sev-medium">MEDIO</span>
+          <span class="card-type">Dropper / Stealer</span>
+        </div></div>
+        <div style="text-align:right">
+          <div class="card-score blue">0.0</div>
+          <div class="card-score-label">RISK SCORE</div>
+        </div>
+      </div>
+      <div class="card-title"><span>UwuHax</span> — Malware Analysis</div>
+      <p class="card-desc">Dropper con nombre engañoso orientado a comunidades anime y gaming. Análisis de sus vectores de distribución, técnicas de evasión y carga útil de segundo stage con capacidades de robo de tokens.</p>
+      <div class="card-tags">
+        <span class="card-tag">Dropper</span><span class="card-tag">Token Theft</span><span class="card-tag">Discord</span><span class="card-tag">Social Eng.</span><span class="card-tag">Stage 2</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-date">2026 · Campaña activa</span>
+        <span class="card-link">Ver reporte <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- ── SKILLS ── -->
+<section class="section skills-section" id="skills">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Skills &amp; Expertise</h2>
+  </div>
+  <div class="skills-grid">
+    <div>
+      <p class="skill-group-title">Análisis &amp; Reversing</p>
+      <div class="skill-item">
+        <div class="skill-label-row"><span class="skill-label">Reverse Engineering (x86/x64)</span><span class="skill-pct">95%</span></div>
+        <div class="skill-bar"><div class="skill-bar-fill" style="width:95%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-label-row"><span class="skill-label">Malware Analysis (Static)</span><span class="skill-pct">92%</span></div>
+        <div class="skill-bar"><div class="skill-bar-fill" style="width:92%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-label-row"><span class="skill-label">Malware Analysis (Dinámico)</span><span class="skill-pct">88%</span></div>
+        <div class="skill-bar"><div class="skill-bar-fill" style="width:88%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-label-row"><span class="skill-label">Detección de Packers / Protectors</span><span class="skill-pct">90%</span></div>
+        <div class="skill-bar"><div class="skill-bar-fill" style="width:90%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-label-row"><span class="skill-label">Análisis de red (C2 / Exfil)</span><span class="skill-pct">85%</span></div>
+        <div class="skill-bar"><div class="skill-bar-fill blue" style="width:85%"></div></div>
+      </div>
+    </div>
+    <div>
+      <p class="skill-group-title">Lenguajes &amp; Frameworks</p>
+      <div class="skill-item">
+        <div class="skill-label-row"><span class="skill-label">x86/x64 Assembly</span><span class="skill-pct">88%</span></div>
+        <div class="skill-bar"><div class="skill-bar-fill" style="width:88%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-label-row"><span class="skill-label">Go (análisis de binarios)</span><span class="skill-pct">80%</span></div>
+        <div class="skill-bar"><div class="skill-bar-fill yellow" style="width:80%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-label-row"><span class="skill-label">C / C++ (análisis de payloads)</span><span class="skill-pct">82%</span></div>
+        <div class="skill-bar"><div class="skill-bar-fill" style="width:82%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-label-row"><span class="skill-label">Python / Jython (scripting)</span><span class="skill-pct">78%</span></div>
+        <div class="skill-bar"><div class="skill-bar-fill green" style="width:78%"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-label-row"><span class="skill-label">Solidity / EVM (C2 blockchain)</span><span class="skill-pct">65%</span></div>
+        <div class="skill-bar"><div class="skill-bar-fill purple" style="width:65%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HERRAMIENTAS ── -->
+<section class="section" style="border-top:1px solid var(--border); padding-top:64px;" id="herramientas">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Toolset</h2>
+  </div>
+  <div class="tools-grid">
+    <div class="tool-pill"><span class="tool-name">Ghidra 11.x</span><span class="tool-cat">Disassembler / Decompiler</span></div>
+    <div class="tool-pill"><span class="tool-name">Agnes Utils</span><span class="tool-cat">PE Analysis (custom)</span></div>
+    <div class="tool-pill"><span class="tool-name">DIE</span><span class="tool-cat">Detect It Easy</span></div>
+    <div class="tool-pill"><span class="tool-name">FakeNet-NG</span><span class="tool-cat">Network Simulation</span></div>
+    <div class="tool-pill"><span class="tool-name">ProcMon</span><span class="tool-cat">Behavior Analysis</span></div>
+    <div class="tool-pill"><span class="tool-name">pe-sieve64</span><span class="tool-cat">Memory Extraction</span></div>
+    <div class="tool-pill"><span class="tool-name">VirusTotal</span><span class="tool-cat">IOC / Detections</span></div>
+    <div class="tool-pill"><span class="tool-name">MalwareBazaar</span><span class="tool-cat">Sample Lookup</span></div>
+    <div class="tool-pill"><span class="tool-name">Etherscan</span><span class="tool-cat">Blockchain Analysis</span></div>
+    <div class="tool-pill"><span class="tool-name">Jython Scripts</span><span class="tool-cat">Custom Automation</span></div>
+    <div class="tool-pill"><span class="tool-name">x64dbg</span><span class="tool-cat">Dynamic Debugging</span></div>
+    <div class="tool-pill"><span class="tool-name">Wireshark</span><span class="tool-cat">Packet Analysis</span></div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-left">
+    <span class="footer-dot"></span>
+    <span>Agente 308 · Threat Intelligence Blog</span>
+  </div>
+  <span>All research is original · Handle samples responsibly · TLP:WHITE</span>
+</footer>
+
+</body>
+</html>

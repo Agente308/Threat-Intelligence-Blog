@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unicore.exe — Threat Intel / Agente 308</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #080a0d;
+      --bg2:      #0d1117;
+      --bg3:      #131920;
+      --bg4:      #1a2130;
+      --border:   #1e2a38;
+      --border2:  #253040;
+      --text:     #c9d4df;
+      --dim:      #5a6a7a;
+      --dim2:     #8a99aa;
+      --accent:   #e05c43;
+      --accent2:  #ff7a5c;
+      --blue:     #4d9fff;
+      --green:    #3ecf6b;
+      --yellow:   #f0b429;
+      --purple:   #9d7cf0;
+      --mono:     'JetBrains Mono', monospace;
+      --sans:     'Syne', sans-serif;
+      --radius:   8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(8,10,13,0.96);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .site-id {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .12em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .site-id .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 4px; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+    .bracket { color: var(--accent); }
+    nav { display: flex; gap: 32px; align-items: center; }
+    nav a {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim2);
+      letter-spacing: .06em;
+      transition: color .15s;
+    }
+    nav a:hover { color: var(--text); text-decoration: none; }
+
+    /* ── LAYOUT ── */
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px 100px;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      grid-template-rows: auto 1fr;
+      gap: 0 48px;
+      align-items: start;
+    }
+
+    /* ── REPORT HEADER ── */
+    .report-header {
+      grid-column: 1 / -1;
+      padding: 52px 0 44px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: end;
+    }
+    .report-header-left {}
+    .report-header-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      margin-bottom: 20px;
+      transition: color .15s;
+    }
+    .back-link:hover { color: var(--text); text-decoration: none; }
+    .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tlp {
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .06em;
+      font-weight: 600;
+    }
+    .tlp-white { background: rgba(200,210,220,.08); color: #c9d4df; border: 1px solid rgba(200,210,220,.2); }
+    .severity-critical {
+      background: rgba(224,92,67,.12);
+      color: #ff7a5c;
+      border: 1px solid rgba(224,92,67,.3);
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .date { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+    .report-title {
+      font-size: clamp(36px, 5vw, 62px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      margin-bottom: 12px;
+    }
+    .report-title span { color: var(--accent); }
+    .report-subtitle { color: var(--dim2); font-size: 14px; font-family: var(--mono); line-height: 1.6; }
+
+    /* ── RISK SCORE WIDGET ── */
+    .risk-widget {
+      background: linear-gradient(135deg, rgba(224,92,67,.08), rgba(224,92,67,.03));
+      border: 1px solid rgba(224,92,67,.25);
+      border-radius: 12px;
+      padding: 24px 28px;
+      text-align: center;
+      min-width: 160px;
+    }
+    .risk-score { font-size: 56px; font-weight: 700; color: var(--accent); line-height: 1; font-family: var(--mono); }
+    .risk-label { font-family: var(--mono); font-size: 11px; color: var(--dim2); letter-spacing: .1em; margin-top: 4px; }
+    .risk-sub { font-size: 12px; color: var(--accent2); font-family: var(--mono); margin-top: 6px; }
+
+    /* ── TAGS ── */
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim2);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 4px;
+      transition: border-color .15s, color .15s;
+    }
+    .tag:hover { border-color: var(--border2); color: var(--text); }
+
+    /* ── MAIN CONTENT ── */
+    .content { min-width: 0; }
+    .content section { margin-bottom: 60px; }
+    .content h2 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #e6edf3;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(224,92,67,.08);
+      border: 1px solid rgba(224,92,67,.2);
+      padding: 3px 9px;
+      border-radius: 5px;
+      letter-spacing: .04em;
+    }
+    .content h3 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--dim2);
+      margin: 28px 0 12px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .content p { color: var(--text); line-height: 1.85; margin-bottom: 14px; font-size: 15px; }
+
+    /* ── TABLES ── */
+    .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: var(--radius); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: var(--bg3); }
+    tbody tr { border-top: 1px solid var(--border); transition: background .1s; }
+    tbody tr:first-child { border-top: none; }
+    tbody tr:hover { background: rgba(255,255,255,.02); }
+    th {
+      padding: 10px 16px;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    td { padding: 10px 16px; vertical-align: top; color: var(--text); }
+    td:first-child { color: var(--dim2); font-family: var(--mono); font-size: 12px; }
+    td code { background: rgba(255,255,255,.05); padding: 1px 5px; border-radius: 3px; }
+
+    /* info table */
+    .info-table { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+    .info-table table { margin: 0; }
+    .info-table .table-wrap { margin: 0; border: none; border-radius: 0; }
+    .info-table td:first-child { width: 170px; background: var(--bg3); white-space: nowrap; font-size: 12px; }
+    .info-table td:last-child { word-break: break-all; }
+
+    /* ── CODE ── */
+    pre {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #7ec8e3;
+      line-height: 1.75;
+    }
+    p code, li code {
+      background: rgba(78,200,227,.08);
+      border: 1px solid rgba(78,200,227,.15);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #7ec8e3;
+    }
+
+    /* ── SUMMARY BOX ── */
+    .summary-box {
+      background: rgba(224,92,67,.05);
+      border: 1px solid rgba(224,92,67,.2);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .summary-box p { margin: 0; }
+
+    /* ── LISTS ── */
+    .content ul, .content ol {
+      color: var(--text);
+      padding-left: 20px;
+      line-height: 2;
+      margin-bottom: 14px;
+    }
+    .content li { margin-bottom: 2px; }
+    .content li strong { color: #e6edf3; }
+
+    /* ── TTPs GRID ── */
+    .ttp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+    }
+    .ttp {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      transition: border-color .15s, background .15s;
+    }
+    .ttp:hover { border-color: var(--border2); background: var(--bg3); }
+    .ttp-id {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--blue);
+      margin-bottom: 4px;
+      letter-spacing: .03em;
+    }
+    .ttp-tactic {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 3px;
+    }
+    .ttp-name { display: block; font-size: 12px; color: var(--text); line-height: 1.4; }
+
+    /* ── IOC BLOCKS ── */
+    .ioc-grid { display: grid; gap: 10px; }
+    .ioc-block {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #7ec8e3;
+      word-break: break-all;
+      line-height: 1.9;
+    }
+    .ioc-label {
+      display: block;
+      font-size: 10px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── FUNCTION MAP ── */
+    .fn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .fn-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fn-name { font-family: var(--mono); font-size: 11px; color: var(--purple); }
+    .fn-desc { font-size: 12px; color: var(--dim2); line-height: 1.4; }
+
+    /* ── BADGES ── */
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-family: var(--mono); font-size: 11px; font-weight: 600; }
+    .badge-red { background: rgba(224,92,67,.12); color: #ff7a5c; border: 1px solid rgba(224,92,67,.25); }
+    .badge-yellow { background: rgba(240,180,41,.1); color: var(--yellow); border: 1px solid rgba(240,180,41,.2); }
+    .badge-green { background: rgba(62,207,107,.08); color: var(--green); border: 1px solid rgba(62,207,107,.2); }
+    .badge-blue { background: rgba(77,159,255,.08); color: var(--blue); border: 1px solid rgba(77,159,255,.2); }
+
+    /* ── CALL CHAIN ── */
+    .call-chain {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--purple);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    .call-chain code { color: #c8a9fa; }
+
+    /* ── BLOCKCHAIN BOX ── */
+    .blockchain-box {
+      background: rgba(77,159,255,.04);
+      border: 1px solid rgba(77,159,255,.2);
+      border-left: 3px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    .blockchain-box code { color: #7ec8e3; }
+
+    /* ── EVASION LAYERS ── */
+    .evasion-grid {
+      display: grid;
+      gap: 8px;
+    }
+    .evasion-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 12px;
+      align-items: start;
+      transition: border-color .15s;
+    }
+    .evasion-item:hover { border-color: var(--border2); }
+    .evasion-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      padding-top: 1px;
+    }
+    .evasion-content {}
+    .evasion-title { font-size: 13px; font-weight: 600; color: #e6edf3; margin-bottom: 3px; }
+    .evasion-detail { font-size: 12px; color: var(--dim2); line-height: 1.5; font-family: var(--mono); }
+
+    /* ── EXFIL CHAIN ── */
+    .exfil-chain { display: flex; gap: 10px; align-items: stretch; margin: 16px 0; flex-wrap: wrap; }
+    .exfil-step {
+      flex: 1;
+      min-width: 140px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      position: relative;
+    }
+    .exfil-step.primary { border-color: rgba(62,207,107,.3); }
+    .exfil-step.fallback1 { border-color: rgba(240,180,41,.3); }
+    .exfil-step.fallback2 { border-color: rgba(224,92,67,.25); }
+    .exfil-num { font-family: var(--mono); font-size: 10px; color: var(--dim); margin-bottom: 6px; }
+    .exfil-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .exfil-url { font-family: var(--mono); font-size: 11px; color: var(--dim2); word-break: break-all; line-height: 1.5; }
+
+    /* ── SIDEBAR ── */
+    .sidebar { position: sticky; top: 72px; }
+    .sidebar-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 14px;
+    }
+    .sidebar-card h4 {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Quick stats */
+    .stat { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; gap: 8px; }
+    .stat-label { color: var(--dim2); flex: 1; }
+    .stat-value { font-family: var(--mono); font-size: 12px; color: var(--text); text-align: right; }
+    .stat-bar-wrap { margin-bottom: 14px; }
+    .stat-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim2); margin-bottom: 6px; }
+    .stat-bar-label span:last-child { font-family: var(--mono); color: var(--text); }
+    .stat-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; border-radius: 2px; }
+
+    /* Nav */
+    .sidebar-card ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-card ul li a {
+      font-size: 12px;
+      color: var(--dim2);
+      transition: color .15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      transition: background .15s, color .15s;
+    }
+    .sidebar-card ul li a:hover { color: var(--text); text-decoration: none; background: var(--bg3); }
+    .sidebar-card ul li a .nav-num { font-family: var(--mono); font-size: 10px; color: var(--accent); width: 20px; flex-shrink: 0; }
+
+    /* Capabilities mini list */
+    .cap-list { display: flex; flex-direction: column; gap: 6px; }
+    .cap-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--dim2);
+    }
+    .cap-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .cap-dot.high { background: var(--accent); }
+    .cap-dot.med { background: var(--yellow); }
+    .cap-dot.low { background: var(--green); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .footer-left { display: flex; align-items: center; gap: 10px; }
+    .footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: .6; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; padding: 0 20px 80px; }
+      .sidebar { display: none; }
+      .report-header { grid-template-columns: 1fr; }
+      .report-header-right { align-items: flex-start; }
+      .fn-grid { grid-template-columns: 1fr; }
+      .header-inner { padding: 0 20px; }
+      footer { padding: 20px; flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="site-id">
+      <span class="dot"></span>
+      <span class="bracket">[</span>
+      <span>THREAT INTEL</span>
+      <span class="bracket">]</span>
+    </div>
+    <nav>
+    </nav>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ── Report Header ── -->
+  <div class="report-header">
+    <div class="report-header-left">
+      <a href="index.html" class="back-link" id="back-link">← back to reports</a>
+      <script>
+        (function() {
+          var path = window.location.pathname;
+          var dir = path.substring(0, path.lastIndexOf('/') + 1);
+          document.getElementById('back-link').href = dir + 'index.html';
+        })();
+      </script>
+      <div class="meta-row">
+        <span class="tlp tlp-white">TLP:WHITE</span>
+        <span class="severity-critical">● CRITICAL</span>
+        <span class="date">2026-05-31 · Agente 308</span>
+      </div>
+      <h1 class="report-title">Unicore<span>.exe</span></h1>
+      <p class="report-subtitle">Dropper + Infostealer/RAT · Windows · C2 Blockchain · Distribuido como cheat para Fortnite</p>
+      <div class="tags">
+        <span class="tag">InfoStealer</span>
+        <span class="tag">RAT</span>
+        <span class="tag">Dropper</span>
+        <span class="tag">C2 Blockchain</span>
+        <span class="tag">Ethereum</span>
+        <span class="tag">DPAPI</span>
+        <span class="tag">Go 1.25</span>
+        <span class="tag">Anti-VM</span>
+        <span class="tag">In-Memory</span>
+        <span class="tag">Gamers</span>
+      </div>
+    </div>
+    <div class="report-header-right">
+      <div class="risk-widget">
+        <div class="risk-score">9.6</div>
+        <div class="risk-label">CVSS SCORE</div>
+        <div class="risk-sub">CRÍTICO</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main Content ── -->
+  <main class="content">
+
+    <section id="summary">
+      <h2><span class="sec-num">01</span> Executive Summary</h2>
+      <div class="summary-box">
+        <p><strong>Unicore.exe</strong> es un malware de dos etapas distribuido bajo la apariencia de un cheat gratuito para Fortnite. El dropper (<strong>Go 1.25.x, ~48 MB</strong>) carga en memoria un payload nativo x64 (~242 KB) que <strong>nunca toca el disco</strong>. El payload es un credential stealer / RAT con arquitectura C2 propia, capaz de robar cookies de navegadores via DPAPI, capturar pantallas, robar el portapapeles, ejecutar procesos remotos y recibir comandos arbitrarios.</p>
+      </div>
+      <p>El elemento técnico más sofisticado de la campaña es el uso de un <strong>smart contract en Ethereum</strong> como mecanismo de resolución dinámica de C2, haciendo la infraestructura prácticamente imposible de eliminar mediante takedowns tradicionales de dominios.</p>
+      <p>La campaña lleva activa aproximadamente <strong>94 días</strong> con al menos dos rotaciones de infraestructura C2 documentadas en blockchain. La muestra <strong>no figuraba en MalwareBazaar</strong> al momento del análisis — indicando distribución activa y reciente.</p>
+    </section>
+
+    <section id="distribucion">
+      <h2><span class="sec-num">02</span> Cadena de Distribución</h2>
+      <p>El vector de infección combina ingeniería social en YouTube con múltiples capas de legitimización para evadir análisis automáticos:</p>
+      <pre><code>YouTube (tutorial "cheat gratuito")
+    └── unic0re.click
+            └── mediafire.com/file/x121k0lkdblcc9p/Unicore.zip
+                    └── ZIP protegido: UnicoreY2026!
+                            ├── Unicore.exe         ← DROPPER (malicioso)
+                            ├── x32/d3dcsx_46.dll   ← DLL legítima (señuelo)
+                            ├── x32/Windows.UI.Xaml.dll ← DLL legítima
+                            ├── x32/wmp.dll         ← DLL legítima
+                            ├── x64/d3dcompiler_46.dll  ← DLL legítima
+                            ├── x32/common.rpf      ← archivo GTA V (señuelo)
+                            └── Fonts/*.ttf         ← fuentes legítimas de Windows</code></pre>
+
+      <h3>Tácticas de ingeniería social</h3>
+      <ul>
+        <li><strong>Contraseña en el ZIP</strong> para evadir escáneres automáticos de antivirus</li>
+        <li><strong>DLLs y archivos legítimos</strong> de Windows como relleno para aparentar legitimidad</li>
+        <li><strong>Dominio con sustitución de caracteres</strong> — <code>unic0re</code> con cero en lugar de "o"</li>
+        <li><strong>Video de YouTube</strong> con demostración funcional para generar confianza</li>
+      </ul>
+    </section>
+
+    <section id="sample">
+      <h2><span class="sec-num">03</span> Identificación Técnica</h2>
+
+      <h3>Dropper — Unicore.exe</h3>
+      <div class="info-table">
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><td>SHA-256</td><td><code>bce855d1a81c079fd958f4e77e1b2cbf70ce118affc878c7abb26c8304479f86</code></td></tr>
+              <tr><td>MD5</td><td><code>510396EFBA8761A5B062C366591F253A</code></td></tr>
+              <tr><td>Tamaño</td><td>50,470,536 bytes (~48 MB)</td></tr>
+              <tr><td>Arquitectura</td><td>PE64, x86-64</td></tr>
+              <tr><td>Compilador</td><td>Go 1.25.x</td></tr>
+              <tr><td>Firma digital</td><td>Windows Authenticode (PKCS#7, after overlay)</td></tr>
+              <tr><td>Packer</td><td>Ninguno</td></tr>
+              <tr><td>Detección VT</td><td><span class="badge badge-red">18/75</span></td></tr>
+              <tr><td>Clasificación</td><td><code>UDS:Backdoor.Win64.Gsb.gen</code> (Kaspersky)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>Payload — 140000000.exe (extraído de memoria)</h3>
+      <div class="info-table">
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><td>SHA-256</td><td><code>54b7fe8e01a0cd8fafe6ea2fb8ceab8c2ea507155b70b51f2a75295bb122f11c</code></td></tr>
+              <tr><td>Tamaño</td><td>~242 KB</td></tr>
+              <tr><td>Arquitectura</td><td>PE64, x86-64</td></tr>
+              <tr><td>Lenguaje</td><td>C/C++ nativo</td></tr>
+              <tr><td>Base de imagen</td><td><code>0x140000000</code></td></tr>
+              <tr><td>Detección VT</td><td><span class="badge badge-yellow">13/71 (primera subida)</span></td></tr>
+              <tr><td>Clasificación</td><td><code>Win64/Spy.Agent.AHB</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitectura">
+      <h2><span class="sec-num">04</span> Arquitectura del Malware</h2>
+      <p>El dropper actúa como launcher sigiloso: carga el payload directamente en memoria sin escribir ningún archivo en disco, utilizando thread hijacking sobre sí mismo.</p>
+      <div class="call-chain">
+        <pre style="background:none;border:none;border-left:none;padding:0;margin:0;"><code>Unicore.exe (Dropper — Go)
+│
+├── Anti-VM: verifica vmtoolsd.exe → FatalExit en &lt; 0.3s si detecta VM
+├── Carga payload en región MEM_PRIVATE (PAGE_EXECUTE_READWRITE)
+│   via VirtualAlloc + SuspendThread + SetThreadContext + ResumeThread
+└── Ejecuta 140000000.exe desde memoria (nunca toca disco)
+
+140000000.exe (Payload — C/C++ nativo)
+│
+├── [4 checks en cadena — cualquier fallo → FatalExit(0)]
+│   ├── ANTI_VM      @ 0x14002c7e0  — artefactos VM, procesos de análisis
+│   ├── ANTI_DEBUG   @ 0x140029610  — debuggers, heap flags
+│   ├── VICTIM_CHECK @ 0x1400286d0  — criterios de víctima válida
+│   └── INIT_COMPONENTS @ 0x140004ae0
+│
+├── MODULE_INIT @ 0x140007e10
+│   ├── TASK_DISPATCHER @ 0x14000acf0  — ejecuta comandos C2
+│   └── FILE_EXFIL @ 0x14001aff0      — roba archivo objetivo + DPAPI
+│
+├── C2_ENGINE @ 0x140010f30            — motor de comunicaciones
+│
+└── MAIN_PAYLOAD @ 0x1400214a0         — dispatcher principal (4869 inst.)
+    ├── CLIPBOARD_STEAL @ 0x140027070
+    ├── SCREEN_CAP @ 0x140027970
+    ├── WMI recon (CoSetProxyBlanket)
+    ├── CryptUnprotectData (crypt32 via hash 0xFC4ACEC4)
+    └── PROCESS_LAUNCHER @ 0x140016590</code></pre>
+      </div>
+    </section>
+
+    <section id="c2">
+      <h2><span class="sec-num">05</span> Infraestructura C2</h2>
+
+      <h3>Resolución de C2 via Blockchain</h3>
+      <p>El mecanismo más relevante de esta campaña: el payload implementa un <strong>Dead Drop Resolver</strong> usando un smart contract de Ethereum desplegado y controlado exclusivamente por el atacante. El dominio C2 hardcodeado actúa sólo como fallback; el real se obtiene de la blockchain en runtime.</p>
+
+      <div class="blockchain-box">
+        <pre style="background:none;border:none;border-left:none;padding:0;margin:0;"><code>Payload
+    └── eth_call → https://eth.llamarpc.com (RPC público)
+            └── contrato: 0x999941b74F6bbc921D5174A5b29911562cd2D7CF
+                    └── función read() → devuelve URL del C2 activo
+                            └── sobreescribe myrtler.biz:9549 en memoria</code></pre>
+      </div>
+
+      <h3>Smart contract DomainStorage.sol</h3>
+      <p>Código fuente verificado en Etherscan. El contrato es <strong>inmutable e indestructible</strong> — no puede ser dado de baja por terceros ni intervenido por autoridades sin comprometer la blockchain completa.</p>
+      <pre><code>function write(string memory _newDomain) external onlyOwner { domain = _newDomain; }
+function read() external view returns (string memory) { return domain; }</code></pre>
+
+      <h3>Dominios e IPs identificados</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Indicador</th><th>Tipo</th><th>Fuente</th></tr></thead>
+          <tbody>
+            <tr><td><code>myrtler.biz:9549</code></td><td>C2 primario (hardcoded)</td><td>Ghidra strings</td></tr>
+            <tr><td><code>youngel.biz:8768</code></td><td>C2 real activo</td><td>FakeNet (análisis dinámico)</td></tr>
+            <tr><td><code>eth.llamarpc.com</code></td><td>Resolver blockchain</td><td>Ghidra strings (descifrado)</td></tr>
+            <tr><td><code>146.190.163.32</code></td><td>IP C2 (DigitalOcean)</td><td>VT sandbox</td></tr>
+            <tr><td><code>162.159.36.2</code></td><td>Cloudflare (proxy C2)</td><td>VT sandbox</td></tr>
+            <tr><td><code>unic0re.click</code></td><td>Distribución</td><td>OSINT</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Wallet del atacante</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td>Dirección Ethereum</td><td><code>0xBeCFC3F9...F648f8F01</code></td></tr>
+            <tr><td>Contrato desplegado</td><td><code>0x999941b74F6bbc921D5174A5b29911562cd2D7CF</code></td></tr>
+            <tr><td>Primera actividad</td><td>~27 febrero 2026 (bloque 24534964)</td></tr>
+            <tr><td>Última actualización C2</td><td>~26 abril 2026 (bloque 24960152)</td></tr>
+            <tr><td>Total transacciones</td><td>6 (todas del mismo wallet)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="protocolo">
+      <h2><span class="sec-num">06</span> Protocolo de Comunicación C2</h2>
+      <p>Comunicación HTTP plana en puerto no estándar con compresión LZ4 custom aplicada antes del envío. Los datos se organizan en un protocolo secuencial de 11 pasos con expiración programada.</p>
+
+      <h3>Campos del protocolo (capturados por FakeNet)</h3>
+      <pre><code>access_token=   → token de autenticación con el C2
+hwid=           → Hardware ID del equipo (d2046b0d82b0932f457cb7115b55ec51 en sandbox)
+tag=            → identificador de campaña (160e16c67df5f9eaa189e86a3d975631)
+exp=1780155721  → timestamp de expiración (campaña con fecha límite programada)
+step=1..11      → protocolo de 11 pasos secuenciales
+debug=          → logs de error enviados al C2</code></pre>
+
+      <h3>Timeline de ejecución (sandbox)</h3>
+      <pre><code>T+0.0s   Dropper carga payload en memoria
+T+5.5s   POST: registro del bot (hwid + tag + exp)
+T+5.6s   POST: blob cifrado ~512 bytes (RobloxCookies.dat probable)
+T+6.1s   POST: step=1
+T+6.3s   POST: step=2
+  ...
+T+8.6s   POST: step=11
+T+~35s   191 conexiones TCP totales → exit(0) limpio</code></pre>
+
+      <h3>Tabla de dispatch C2 (hashes conocidos)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Hash (uint32)</th><th>Opcode</th><th>Rol</th></tr></thead>
+          <tbody>
+            <tr><td><code>0x712a4552</code></td><td>6</td><td>get handle / open resource</td></tr>
+            <tr><td><code>0xe8663110</code></td><td>1</td><td>notificación / cleanup</td></tr>
+            <tr><td><code>0x7dc1623</code></td><td>2</td><td>acknowledge</td></tr>
+            <tr><td><code>0xb393fed4</code></td><td>5</td><td>query estado</td></tr>
+            <tr><td><code>0xd2073201</code></td><td>11</td><td>query info extendida</td></tr>
+            <tr><td><code>0x3b9cc23</code></td><td>3</td><td>query básica</td></tr>
+            <tr><td><code>0x9504062a</code></td><td>4</td><td>evento / callback</td></tr>
+            <tr><td><code>0xce73fd33</code></td><td>5</td><td>query (variante)</td></tr>
+            <tr><td><code>0x889a5ed3</code></td><td>7</td><td>fetch / get data</td></tr>
+            <tr><td><code>0xaa31fd72</code></td><td>10</td><td>receive data</td></tr>
+            <tr><td><code>0xc75c581b</code></td><td>2</td><td>ack post-exfiltración</td></tr>
+            <tr><td><code>0x717e8be9</code></td><td>11</td><td>query info (enumerador)</td></tr>
+            <tr><td><code>0xb6a22962</code></td><td>4</td><td>FUN_14002da30</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="capacidades">
+      <h2><span class="sec-num">07</span> Capacidades Confirmadas</h2>
+
+      <h3>Robo de credenciales</h3>
+      <ul>
+        <li><strong>Cookies de navegador</strong> via <code>CryptUnprotectData</code> (crypt32 resuelta por hash <code>0xFC4ACEC4</code>) — Chrome/Edge confirmado</li>
+        <li><strong>Tokens Roblox</strong> — <code>RobloxCookies.dat</code> accedido directamente</li>
+        <li><strong>Portapapeles</strong> — <code>OpenClipboard</code> + <code>GetClipboardData</code> en tiempo real</li>
+        <li><strong>Credenciales SSPI/RDP</strong> — lectura de <code>HKLM\...\SspiCache\credssp.dll</code></li>
+        <li><strong>Steam</strong> — <code>HKLM\SOFTWARE\Valve\Steam</code> consultado</li>
+        <li><strong>Outlook</strong> — <code>Documents\Outlook Files</code> accedido</li>
+      </ul>
+
+      <h3>Reconocimiento del sistema</h3>
+      <ul>
+        <li>Nombre de equipo y usuario (<code>GetComputerNameA</code>, <code>GetUserNameA</code>)</li>
+        <li>Hardware completo via WMI (<code>CoInitializeSecurity</code> + <code>CoSetProxyBlanket</code>)</li>
+        <li>Procesos en ejecución (<code>CreateToolhelp32Snapshot</code> + <code>Process32Next</code>)</li>
+        <li>Adaptadores de red (<code>GetAdaptersInfo</code>)</li>
+        <li>Resolución y métricas de pantalla (<code>EnumDisplaySettingsW</code>, <code>GetSystemMetrics</code>)</li>
+        <li>37 programas instalados (enumerados en sandbox)</li>
+        <li>Detección de VPN activa</li>
+      </ul>
+
+      <h3>Ejecución remota</h3>
+      <ul>
+        <li><code>CreateProcessW</code> con nombres aleatorios de 16–31 caracteres alfanuméricos</li>
+        <li>Flag <code>CREATE_NO_WINDOW (0x8000000)</code> para ejecución silenciosa</li>
+        <li>Flag <code>CREATE_BREAKAWAY_FROM_JOB (0x1)</code> para escapar de job objects</li>
+        <li>Tres tipos de proceso con extensiones distintas</li>
+      </ul>
+
+      <h3>Otras capacidades</h3>
+      <ul>
+        <li>Captura de pantalla completa — pipeline GDI: <code>BitBlt</code> + <code>GetDIBits</code></li>
+        <li>Escritorio virtual oculto (<code>CreateDesktopW</code>)</li>
+        <li>Escalada de privilegios (<code>LookupPrivilegeValueW</code> → <code>SeDebugPrivilege</code>)</li>
+        <li>Inyección de procesos — Thread Hijacking: <code>SuspendThread</code> + <code>SetThreadContext</code> + <code>ResumeThread</code></li>
+        <li>DLL hijacking intentado (<code>SspiCli.dll</code>, <code>winnlsres.dll</code>)</li>
+      </ul>
+
+      <h3>Persistencia</h3>
+      <p><strong>Ninguna detectada</strong> — stealer de una sola pasada por diseño. Sin escrituras en <code>HKCU\Run</code> ni <code>HKLM\Run</code>. Los datos se exfiltran en ~35 segundos y el proceso termina limpiamente con <code>exit(0)</code>.</p>
+    </section>
+
+    <section id="evasion">
+      <h2><span class="sec-num">08</span> Técnicas de Evasión (9 capas)</h2>
+      <div class="evasion-grid">
+        <div class="evasion-item">
+          <div class="evasion-num">01</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Resolución de APIs por hash</div>
+            <div class="evasion-detail">Función API_HASH_RESOLVE — imports vacíos, APIs resueltas en runtime</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">02</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Anti-sandbox por tiempo</div>
+            <div class="evasion-detail">Loops de 4,294,967,296 iteraciones antes del payload</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">03</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Anti-debugger</div>
+            <div class="evasion-detail">ANTI_DEBUG — IsDebuggerPresent, heap flags, timing RDTSC</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">04</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Anti-VM</div>
+            <div class="evasion-detail">ANTI_VM — detecta VMware/VBox, procesos de análisis, RAM/CPU insuficiente</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">05</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Stack strings cifrados</div>
+            <div class="evasion-detail">XOR con fórmula (i|mask)*(i&amp;mask) — 6 máscaras distintas</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">06</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Máquina de estados ofuscada</div>
+            <div class="evasion-detail">Variable DAT_140034018 con estados XOR'd — flujo no lineal</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">07</div>
+          <div class="evasion-content">
+            <div class="evasion-title">C2 dinámico via blockchain</div>
+            <div class="evasion-detail">Smart contract Ethereum — dominio indestructible, inmune a takedowns</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">08</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Anti-hooking</div>
+            <div class="evasion-detail">Checksums 0x8c7a363e / 0xaab1b064 en retornos críticos</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">09</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Payload solo en memoria</div>
+            <div class="evasion-detail">MEM_PRIVATE + PAGE_EXECUTE_READWRITE — nunca toca disco</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cifrado">
+      <h2><span class="sec-num">09</span> Esquema de Cifrado</h2>
+      <p>El payload utiliza cuatro esquemas de cifrado distintos según el tipo de dato protegido, todos resueltos durante el análisis estático con script Jython custom:</p>
+
+      <h3>Stack strings (ASCII)</h3>
+      <pre><code>key = (i | MASK) * (i & MASK) + (i & ~MASK) * (i & MASK ^ MASK)
+plaintext[i] = ciphertext[i] ^ (key & 0xFFFF)</code></pre>
+
+      <h3>Stack strings (UTF-16)</h3>
+      <pre><code>plaintext[i] = ciphertext[i] ^ ((i * 0x8071) & 0xFFFF)</code></pre>
+
+      <h3>Config blob .data (137 bytes)</h3>
+      <pre><code>plaintext[i] = ciphertext[i] ^ (((i+1) << 4) & 0xFF)</code></pre>
+
+      <h3>Máscaras identificadas</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Máscara</th><th>Buffer</th></tr></thead>
+          <tbody>
+            <tr><td><code>0xa7f3</code></td><td>entry(), local_d8</td></tr>
+            <tr><td><code>0x1431</code></td><td>URL secundaria C2</td></tr>
+            <tr><td><code>0xca52</code></td><td>local_170</td></tr>
+            <tr><td><code>0x41</code></td><td>campo respuesta C2 ("result")</td></tr>
+            <tr><td><code>0xA2D0</code></td><td>endpoint HTTP ("POST")</td></tr>
+            <tr><td><code>0x8071</code></td><td>wstrings UTF-16</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ttps">
+      <h2><span class="sec-num">10</span> TTPs — MITRE ATT&amp;CK</h2>
+      <div class="ttp-grid">
+        <div class="ttp"><span class="ttp-id">T1566</span><span class="ttp-tactic">Initial Access</span><span class="ttp-name">Phishing / Social Engineering</span></div>
+        <div class="ttp"><span class="ttp-id">T1204.002</span><span class="ttp-tactic">Execution</span><span class="ttp-name">Malicious File</span></div>
+        <div class="ttp"><span class="ttp-id">T1055.003</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Thread Execution Hijacking</span></div>
+        <div class="ttp"><span class="ttp-id">T1620</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Reflective Code Loading</span></div>
+        <div class="ttp"><span class="ttp-id">T1027.007</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Dynamic API Resolution</span></div>
+        <div class="ttp"><span class="ttp-id">T1027.002</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Software Packing</span></div>
+        <div class="ttp"><span class="ttp-id">T1497.001</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">System Checks (Anti-VM)</span></div>
+        <div class="ttp"><span class="ttp-id">T1497.003</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Time Based Evasion</span></div>
+        <div class="ttp"><span class="ttp-id">T1140</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Deobfuscate/Decode Files</span></div>
+        <div class="ttp"><span class="ttp-id">T1548.002</span><span class="ttp-tactic">Privilege Escalation</span><span class="ttp-name">Bypass UAC</span></div>
+        <div class="ttp"><span class="ttp-id">T1134</span><span class="ttp-tactic">Privilege Escalation</span><span class="ttp-name">Access Token Manipulation</span></div>
+        <div class="ttp"><span class="ttp-id">T1539</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">Steal Web Session Cookie</span></div>
+        <div class="ttp"><span class="ttp-id">T1555.003</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">Credentials from Browsers</span></div>
+        <div class="ttp"><span class="ttp-id">T1552.001</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">Credentials In Files</span></div>
+        <div class="ttp"><span class="ttp-id">T1552.004</span><span class="ttp-tactic">Credential Access</span><span class="ttp-name">Private Keys (DPAPI)</span></div>
+        <div class="ttp"><span class="ttp-id">T1115</span><span class="ttp-tactic">Collection</span><span class="ttp-name">Clipboard Data</span></div>
+        <div class="ttp"><span class="ttp-id">T1113</span><span class="ttp-tactic">Collection</span><span class="ttp-name">Screen Capture</span></div>
+        <div class="ttp"><span class="ttp-id">T1082</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">System Info Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1057</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">Process Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1016</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">Network Config Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1614.001</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">System Location Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1041</span><span class="ttp-tactic">Exfiltration</span><span class="ttp-name">Exfil Over C2</span></div>
+        <div class="ttp"><span class="ttp-id">T1071.001</span><span class="ttp-tactic">Command &amp; Control</span><span class="ttp-name">App Layer Protocol: HTTP</span></div>
+        <div class="ttp"><span class="ttp-id">T1568</span><span class="ttp-tactic">Command &amp; Control</span><span class="ttp-name">Dynamic Resolution</span></div>
+        <div class="ttp"><span class="ttp-id">T1102</span><span class="ttp-tactic">Command &amp; Control</span><span class="ttp-name">Web Service (Blockchain)</span></div>
+        <div class="ttp"><span class="ttp-id">T1059.003</span><span class="ttp-tactic">Execution</span><span class="ttp-name">Windows Command Shell</span></div>
+        <div class="ttp"><span class="ttp-id">T1106</span><span class="ttp-tactic">Execution</span><span class="ttp-name">Native API</span></div>
+        <div class="ttp"><span class="ttp-id">T1574.001</span><span class="ttp-tactic">Persistence</span><span class="ttp-name">DLL Search Order Hijacking</span></div>
+      </div>
+    </section>
+
+    <section id="iocs">
+      <h2><span class="sec-num">11</span> Indicadores de Compromiso</h2>
+      <div class="ioc-grid">
+        <div class="ioc-block">
+          <span class="ioc-label">Hashes — Dropper</span>
+          SHA256: bce855d1a81c079fd958f4e77e1b2cbf70ce118affc878c7abb26c8304479f86<br>
+          MD5: 510396EFBA8761A5B062C366591F253A
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Hash — Payload (extraído de memoria)</span>
+          SHA256: 54b7fe8e01a0cd8fafe6ea2fb8ceab8c2ea507155b70b51f2a75295bb122f11c
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Dominios C2</span>
+          myrtler.biz (hardcoded, puerto 9549)<br>
+          youngel.biz (activo, puerto 8768)<br>
+          unic0re.click (distribución)
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">IPs C2</span>
+          146.190.163.32 (DigitalOcean)<br>
+          162.159.36.2 (Cloudflare proxy)
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Infraestructura Blockchain (C2 Resolver)</span>
+          RPC: eth.llamarpc.com<br>
+          Contrato: 0x999941b74F6bbc921D5174A5b29911562cd2D7CF<br>
+          Wallet atacante: 0xBeCFC3F9...F648f8F01<br>
+          Selector read(): 0xc2fb26a6
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Distribución</span>
+          mediafire.com/file/x121k0lkdblcc9p/Unicore.zip<br>
+          ZIP password: UnicoreY2026!<br>
+          YouTube (tutorial cheat Fortnite)
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Identificadores de campaña</span>
+          hwid sandbox: d2046b0d82b0932f457cb7115b55ec51<br>
+          tag campaña: 160e16c67df5f9eaa189e86a3d975631<br>
+          exp timestamp: 1780155721
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Comportamiento — Network</span>
+          eth_call a eth.llamarpc.com (resolución C2)<br>
+          HTTP POST puerto 9549 / 8768 (exfiltración)<br>
+          191 conexiones TCP totales en ~35s<br>
+          Compresión LZ4 — constante 0x9e3779b1
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Comportamiento — Proceso</span>
+          CreateProcessW nombre aleatorio 16–31 chars alfanuméricos<br>
+          Flag CREATE_NO_WINDOW (0x8000000)<br>
+          Flag CREATE_BREAKAWAY_FROM_JOB (0x1)<br>
+          Alloc MEM_PRIVATE + PAGE_EXECUTE_READWRITE<br>
+          Stack frames &gt; 0x700 bytes en payload
+        </div>
+      </div>
+    </section>
+
+    <section id="herramientas">
+      <h2><span class="sec-num">12</span> Herramientas Utilizadas</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Herramienta</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td>Agnes Utilities (custom)</td><td>Análisis PE, VT lookup, strings, detección packer</td></tr>
+            <tr><td>VirusTotal</td><td>Clasificación, detecciones, IPs contactadas</td></tr>
+            <tr><td>MalwareBazaar</td><td>Lookup de familia (no encontrado)</td></tr>
+            <tr><td>DIE (Detect It Easy)</td><td>Identificación de compilador (Go 1.25.x)</td></tr>
+            <tr><td>Ghidra 11.x</td><td>Ingeniería inversa, decompilación, análisis headless</td></tr>
+            <tr><td>Script Jython custom</td><td>Descifrado de stack strings, renombrado de funciones</td></tr>
+            <tr><td>FakeNet-NG</td><td>Análisis de red dinámico, captura de protocolo C2</td></tr>
+            <tr><td>ProcMon</td><td>Análisis de comportamiento (7,116 eventos)</td></tr>
+            <tr><td>pe-sieve64</td><td>Extracción del payload de memoria</td></tr>
+            <tr><td>Etherscan</td><td>Análisis del smart contract C2, historial de transacciones</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="conclusiones">
+      <h2><span class="sec-num">13</span> Conclusiones</h2>
+      <p>Unicore.exe representa un infostealer/RAT de nivel técnico avanzado, destacando especialmente por su arquitectura C2 basada en blockchain:</p>
+      <ol>
+        <li><strong>C2 indestructible</strong> — el uso de un smart contract Ethereum como resolver dinámico hace que la infraestructura C2 sea inmune a los takedowns tradicionales de dominios. Solo la captura del wallet del atacante o la intervención de la blockchain completa podría interrumpirla.</li>
+        <li><strong>Payload fileless</strong> — la ejecución íntegra en memoria sin tocar disco elude la mayoría de soluciones AV basadas en firmas de archivos, reduciendo la superficie de detección.</li>
+        <li><strong>Anti-análisis multicapa</strong> — 9 capas de evasión documentadas (VM, debugger, sandbox temporal, API hashing, cifrado de strings) elevan el coste del análisis significativamente.</li>
+        <li><strong>Campaña activa y nueva</strong> — muestra no registrada en MalwareBazaar con última actualización de C2 hace 35 días. La distribución sigue activa.</li>
+        <li><strong>Target claro</strong> — la distribución como cheat para Fortnite apunta a gamers jóvenes, un perfil con alta presencia en plataformas como Roblox, Steam y Discord, maximizando el valor de los datos robados.</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+
+    <div class="sidebar-card">
+      <h4>Quick Stats</h4>
+      <div class="stat"><span class="stat-label">Riesgo</span><span class="badge badge-red">CRÍTICO</span></div>
+      <div class="stat"><span class="stat-label">Tipo</span><span class="stat-value">Dropper + RAT</span></div>
+      <div class="stat"><span class="stat-label">Plataforma</span><span class="stat-value">Windows x64</span></div>
+      <div class="stat"><span class="stat-label">Dropper</span><span class="stat-value">Go 1.25.x</span></div>
+      <div class="stat"><span class="stat-label">Payload</span><span class="stat-value">C/C++ nativo</span></div>
+      <div class="stat"><span class="stat-label">C2</span><span class="stat-value">HTTP + Blockchain</span></div>
+      <div class="stat"><span class="stat-label">Campaña activa</span><span class="stat-value">~94 días</span></div>
+      <div class="stat"><span class="stat-label">Rotaciones C2</span><span class="stat-value">2 documentadas</span></div>
+      <div class="stat"><span class="stat-label">En MalwareBazaar</span><span class="badge badge-yellow">NO</span></div>
+      <div class="stat"><span class="stat-label">Análisis</span><span class="badge badge-green">COMPLETO</span></div>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Nivel de sofisticación</h4>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Evasión</span><span>Alta</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:91%;background:var(--accent);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>C2 Resiliencia</span><span>Máxima</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:98%;background:var(--accent);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Persistencia</span><span>Ninguna</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:0%;background:var(--green);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Cifrado</span><span>Alta</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:84%;background:var(--accent);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Detección VT</span><span>Baja</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:24%;background:var(--green);"></div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Secciones</h4>
+      <ul>
+        <li><a href="#summary"><span class="nav-num">01</span>Executive Summary</a></li>
+        <li><a href="#distribucion"><span class="nav-num">02</span>Distribución</a></li>
+        <li><a href="#sample"><span class="nav-num">03</span>Identificación</a></li>
+        <li><a href="#arquitectura"><span class="nav-num">04</span>Arquitectura</a></li>
+        <li><a href="#c2"><span class="nav-num">05</span>Infra C2 + Blockchain</a></li>
+        <li><a href="#protocolo"><span class="nav-num">06</span>Protocolo C2</a></li>
+        <li><a href="#capacidades"><span class="nav-num">07</span>Capacidades</a></li>
+        <li><a href="#evasion"><span class="nav-num">08</span>Evasión</a></li>
+        <li><a href="#cifrado"><span class="nav-num">09</span>Cifrado</a></li>
+        <li><a href="#ttps"><span class="nav-num">10</span>MITRE TTPs</a></li>
+        <li><a href="#iocs"><span class="nav-num">11</span>IOCs</a></li>
+        <li><a href="#herramientas"><span class="nav-num">12</span>Herramientas</a></li>
+        <li><a href="#conclusiones"><span class="nav-num">13</span>Conclusiones</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Capacidades principales</h4>
+      <div class="cap-list">
+        <div class="cap-item"><span class="cap-dot high"></span>C2 via smart contract Ethereum</div>
+        <div class="cap-item"><span class="cap-dot high"></span>Payload fileless (memoria)</div>
+        <div class="cap-item"><span class="cap-dot high"></span>Browser credential theft (DPAPI)</div>
+        <div class="cap-item"><span class="cap-dot high"></span>Thread hijacking injection</div>
+        <div class="cap-item"><span class="cap-dot high"></span>API resolution by hash</div>
+        <div class="cap-item"><span class="cap-dot med"></span>Clipboard monitoring</div>
+        <div class="cap-item"><span class="cap-dot med"></span>Screen capture (GDI)</div>
+        <div class="cap-item"><span class="cap-dot med"></span>Remote process execution</div>
+        <div class="cap-item"><span class="cap-dot med"></span>WMI system recon</div>
+        <div class="cap-item"><span class="cap-dot med"></span>SSPI/RDP credential theft</div>
+        <div class="cap-item"><span class="cap-dot low"></span>DLL hijacking (intentado)</div>
+        <div class="cap-item"><span class="cap-dot low"></span>VPN / sandbox detection</div>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+
+<footer>
+  <div class="footer-left">
+    <span class="footer-dot"></span>
+    <span>Agente 308 · Threat Intelligence</span>
+  </div>
+  <span>All research is original · Handle samples responsibly</span>
+</footer>
+
+</body>
+</html>
