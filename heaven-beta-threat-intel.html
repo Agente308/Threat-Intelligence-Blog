@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heaven-beta.dll — Threat Intel / Agente 308</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #080a0d;
+      --bg2:      #0d1117;
+      --bg3:      #131920;
+      --bg4:      #1a2130;
+      --border:   #1e2a38;
+      --border2:  #253040;
+      --text:     #c9d4df;
+      --dim:      #5a6a7a;
+      --dim2:     #8a99aa;
+      --accent:   #e05c43;
+      --accent2:  #ff7a5c;
+      --blue:     #4d9fff;
+      --green:    #3ecf6b;
+      --yellow:   #f0b429;
+      --purple:   #9d7cf0;
+      --mono:     'JetBrains Mono', monospace;
+      --sans:     'Syne', sans-serif;
+      --radius:   8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(8,10,13,0.96);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .site-id {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: .12em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .site-id .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 4px; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+    .bracket { color: var(--accent); }
+    nav { display: flex; gap: 32px; align-items: center; }
+    nav a {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim2);
+      letter-spacing: .06em;
+      transition: color .15s;
+    }
+    nav a:hover { color: var(--text); text-decoration: none; }
+
+    /* ── LAYOUT ── */
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px 100px;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      grid-template-rows: auto 1fr;
+      gap: 0 48px;
+      align-items: start;
+    }
+
+    /* ── REPORT HEADER ── */
+    .report-header {
+      grid-column: 1 / -1;
+      padding: 52px 0 44px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: end;
+    }
+    .report-header-left {}
+    .report-header-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+      margin-bottom: 20px;
+      transition: color .15s;
+    }
+    .back-link:hover { color: var(--text); text-decoration: none; }
+    .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tlp {
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .06em;
+      font-weight: 600;
+    }
+    .tlp-white { background: rgba(200,210,220,.08); color: #c9d4df; border: 1px solid rgba(200,210,220,.2); }
+    .severity-high {
+      background: rgba(240,180,41,.1);
+      color: var(--yellow);
+      border: 1px solid rgba(240,180,41,.25);
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .severity-safe {
+      background: rgba(62,207,107,.1);
+      color: var(--green);
+      border: 1px solid rgba(62,207,107,.3);
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .date { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+    .report-title {
+      font-size: clamp(36px, 5vw, 62px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      margin-bottom: 12px;
+    }
+    .report-title span { color: var(--accent); }
+    .report-subtitle { color: var(--dim2); font-size: 14px; font-family: var(--mono); line-height: 1.6; }
+
+    /* ── VERDICT WIDGET ── */
+    .verdict-widget {
+      background: linear-gradient(135deg, rgba(62,207,107,.1), rgba(62,207,107,.04));
+      border: 1px solid rgba(62,207,107,.3);
+      border-radius: 12px; padding: 24px 28px; text-align: center; min-width: 170px;
+    }
+    .verdict-icon { font-size: 40px; line-height: 1; margin-bottom: 8px; }
+    .verdict-text { font-size: 22px; font-weight: 700; color: var(--green); font-family: var(--mono); letter-spacing: .05em; }
+    .verdict-label { font-family: var(--mono); font-size: 11px; color: var(--dim2); letter-spacing: .1em; margin-top: 6px; }
+    .verdict-sub { font-size: 11px; color: var(--green); font-family: var(--mono); margin-top: 4px; opacity: .7; }
+
+    /* ── TAGS ── */
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim2);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 4px;
+      transition: border-color .15s, color .15s;
+    }
+    .tag:hover { border-color: var(--border2); color: var(--text); }
+
+    /* ── MAIN CONTENT ── */
+    .content { min-width: 0; }
+    .content section { margin-bottom: 60px; }
+    .content h2 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #e6edf3;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(224,92,67,.08);
+      border: 1px solid rgba(224,92,67,.2);
+      padding: 3px 9px;
+      border-radius: 5px;
+      letter-spacing: .04em;
+    }
+    .content h3 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--dim2);
+      margin: 28px 0 12px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .content p { color: var(--text); line-height: 1.85; margin-bottom: 14px; font-size: 15px; }
+
+    /* ── TABLES ── */
+    .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: var(--radius); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: var(--bg3); }
+    tbody tr { border-top: 1px solid var(--border); transition: background .1s; }
+    tbody tr:first-child { border-top: none; }
+    tbody tr:hover { background: rgba(255,255,255,.02); }
+    th {
+      padding: 10px 16px;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    td { padding: 10px 16px; vertical-align: top; color: var(--text); }
+    td:first-child { color: var(--dim2); font-family: var(--mono); font-size: 12px; }
+    td code { background: rgba(255,255,255,.05); padding: 1px 5px; border-radius: 3px; }
+
+    /* info table */
+    .info-table { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+    .info-table table { margin: 0; }
+    .info-table .table-wrap { margin: 0; border: none; border-radius: 0; }
+    .info-table td:first-child { width: 170px; background: var(--bg3); white-space: nowrap; font-size: 12px; }
+    .info-table td:last-child { word-break: break-all; }
+
+    /* ── CODE ── */
+    pre {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #7ec8e3;
+      line-height: 1.75;
+    }
+    p code, li code {
+      background: rgba(78,200,227,.08);
+      border: 1px solid rgba(78,200,227,.15);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #7ec8e3;
+    }
+
+    /* ── SUMMARY BOX ── */
+    .summary-box {
+      background: rgba(224,92,67,.05);
+      border: 1px solid rgba(224,92,67,.2);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .summary-box p { margin: 0; }
+
+    /* ── LISTS ── */
+    .content ul, .content ol {
+      color: var(--text);
+      padding-left: 20px;
+      line-height: 2;
+      margin-bottom: 14px;
+    }
+    .content li { margin-bottom: 2px; }
+    .content li strong { color: #e6edf3; }
+
+    /* ── TTPs GRID ── */
+    .ttp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+    }
+    .ttp {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      transition: border-color .15s, background .15s;
+    }
+    .ttp:hover { border-color: var(--border2); background: var(--bg3); }
+    .ttp-id {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--blue);
+      margin-bottom: 4px;
+      letter-spacing: .03em;
+    }
+    .ttp-tactic {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 3px;
+    }
+    .ttp-name { display: block; font-size: 12px; color: var(--text); line-height: 1.4; }
+
+    /* ── IOC BLOCKS ── */
+    .ioc-grid { display: grid; gap: 10px; }
+    .ioc-block {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #7ec8e3;
+      word-break: break-all;
+      line-height: 1.9;
+    }
+    .ioc-label {
+      display: block;
+      font-size: 10px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── FUNCTION MAP ── */
+    .fn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .fn-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fn-name { font-family: var(--mono); font-size: 11px; color: var(--purple); }
+    .fn-desc { font-size: 12px; color: var(--dim2); line-height: 1.4; }
+
+    /* ── BADGES ── */
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-family: var(--mono); font-size: 11px; font-weight: 600; }
+    .badge-red { background: rgba(224,92,67,.12); color: #ff7a5c; border: 1px solid rgba(224,92,67,.25); }
+    .badge-yellow { background: rgba(240,180,41,.1); color: var(--yellow); border: 1px solid rgba(240,180,41,.2); }
+    .badge-green { background: rgba(62,207,107,.08); color: var(--green); border: 1px solid rgba(62,207,107,.2); }
+    .badge-blue { background: rgba(77,159,255,.08); color: var(--blue); border: 1px solid rgba(77,159,255,.2); }
+
+    /* ── CALL CHAIN ── */
+    .call-chain {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--purple);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+    .call-chain code { color: #c8a9fa; }
+
+    /* ── EVASION LAYERS ── */
+    .evasion-grid {
+      display: grid;
+      gap: 8px;
+    }
+    .evasion-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 12px;
+      align-items: start;
+      transition: border-color .15s;
+    }
+    .evasion-item:hover { border-color: var(--border2); }
+    .evasion-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      padding-top: 1px;
+    }
+    .evasion-content {}
+    .evasion-title { font-size: 13px; font-weight: 600; color: #e6edf3; margin-bottom: 3px; }
+    .evasion-detail { font-size: 12px; color: var(--dim2); line-height: 1.5; font-family: var(--mono); }
+
+    /* ── SIDEBAR ── */
+    .sidebar { position: sticky; top: 72px; }
+    .sidebar-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 14px;
+    }
+    .sidebar-card h4 {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Quick stats */
+    .stat { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; gap: 8px; }
+    .stat-label { color: var(--dim2); flex: 1; }
+    .stat-value { font-family: var(--mono); font-size: 12px; color: var(--text); text-align: right; }
+    .stat-bar-wrap { margin-bottom: 14px; }
+    .stat-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim2); margin-bottom: 6px; }
+    .stat-bar-label span:last-child { font-family: var(--mono); color: var(--text); }
+    .stat-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; border-radius: 2px; }
+
+    /* Nav */
+    .sidebar-card ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-card ul li a {
+      font-size: 12px;
+      color: var(--dim2);
+      transition: color .15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      transition: background .15s, color .15s;
+    }
+    .sidebar-card ul li a:hover { color: var(--text); text-decoration: none; background: var(--bg3); }
+    .sidebar-card ul li a .nav-num { font-family: var(--mono); font-size: 10px; color: var(--accent); width: 20px; flex-shrink: 0; }
+
+    /* Capabilities mini list */
+    .cap-list { display: flex; flex-direction: column; gap: 6px; }
+    .cap-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--dim2);
+    }
+    .cap-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .cap-dot.high { background: var(--accent); }
+    .cap-dot.med { background: var(--yellow); }
+    .cap-dot.low { background: var(--green); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .footer-left { display: flex; align-items: center; gap: 10px; }
+    .footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: .6; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; padding: 0 20px 80px; }
+      .sidebar { display: none; }
+      .report-header { grid-template-columns: 1fr; }
+      .report-header-right { align-items: flex-start; }
+      .fn-grid { grid-template-columns: 1fr; }
+      .header-inner { padding: 0 20px; }
+      footer { padding: 20px; flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="site-id">
+      <span class="dot"></span>
+      <span class="bracket">[</span>
+      <span>THREAT INTEL</span>
+      <span class="bracket">]</span>
+    </div>
+    <nav>
+    </nav>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ── Report Header ── -->
+  <div class="report-header">
+    <div class="report-header-left">
+      <a href="index.html" class="back-link" id="back-link">← back to reports</a>
+      <script>
+        (function() {
+          var path = window.location.pathname;
+          var dir = path.substring(0, path.lastIndexOf('/') + 1);
+          document.getElementById('back-link').href = dir + 'index.html';
+        })();
+      </script>
+      <div class="meta-row">
+        <span class="tlp tlp-white">TLP:WHITE</span>
+        <span class="severity-safe">● BAJO</span>
+        <span class="date">2026-07-17 · Agente 308</span>
+      </div>
+      <h1 class="report-title">Heaven-beta<span>.dll</span></h1>
+      <p class="report-subtitle">Game Hack / Cheat Loader · Windows x86 · Process Injection · Distribuido en foros de cheating (unknowncheats.me)</p>
+      <div class="tags">
+        <span class="tag">Cheat / Hack Tool</span>
+        <span class="tag">Process Injection</span>
+        <span class="tag">Left 4 Dead 2</span>
+        <span class="tag">D3D9 Hooking</span>
+        <span class="tag">Lua 5.4</span>
+        <span class="tag">Anti-OBS</span>
+        <span class="tag">HWID Lock</span>
+        <span class="tag">Unsigned</span>
+        <span class="tag">No C2</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:12px;">
+      <div class="verdict-widget">
+        <div class="verdict-icon">✓</div>
+        <div class="verdict-text">0.0</div>
+        <div class="verdict-label">CVSS SCORE</div>
+        <div class="verdict-sub">SEGURO</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main Content ── -->
+  <main class="content">
+
+    <section id="summary">
+      <h2><span class="sec-num">01</span> Executive Summary</h2>
+      <div class="summary-box">
+        <p><strong>Heaven-beta.dll</strong> es una DLL x86 de ~5.3 MB, no firmada, correspondiente a <strong>"Heaven"</strong> — un cheat privado para <strong>Left 4 Dead 2</strong> (motor Source) con funciones típicas de esta categoría: aimbot, ESP/wallhack (cajas, esqueleto, salud), chams de armas y jugadores, triggers y visuales anti-detección ("Anti-OBS"). El binario se distribuye como muestra beta en foros de la escena de cheating, incluyendo <strong>unknowncheats.me</strong>, según los nombres registrados en VirusTotal.</p>
+      </div>
+      <p>A diferencia de un infostealer o RAT clásico, esta muestra <strong>no contactó infraestructura de red</strong> durante el análisis dinámico ni contiene URLs de C2 embebidas — su superficie técnica proviene de las primitivas que usa para operar como cheat externo: <strong>inyección de hilo remoto</strong> (OpenProcess/OpenThread + SetThreadContext), <strong>hooking de DirectX 9</strong> sobre el proceso del juego, un <strong>intérprete Lua 5.4 embebido</strong> para scripting de configuraciones propias del cheat, y funciones de <strong>captura de portapapeles y teclado</strong> ligadas a features de import/paste de configuración y hotkeys del menú.</p>
+      <p>Un análisis de seguimiento resolvió los tres puntos que motivaban la clasificación inicial de riesgo alto: (1) el acceso al <strong>portapapeles</strong> corresponde a la función de importar/pegar configuraciones del cheat; (2) el motor <strong>Lua</strong> es el sistema de scripting propio del producto (macros, HUD), no un vector de carga de payloads externos como mecanismo primario; y (3) la llamada a <strong>ShellExecuteA</strong>, inicialmente sin contexto, se rastreó hasta el botón de menú <code>"show bug report"</code> (verbo <code>"open"</code>), consistente con abrir un enlace o carpeta de logs de crash. Verificación dinámica adicional con <strong>x32dbg y Process Monitor</strong> no mostró comportamiento anómalo. El punto que permanece como característica estructural, no resuelta ni resoluble por contexto, es que el binario importa el <strong>conjunto completo de APIs de thread hijacking</strong> — necesario para que cualquier cheat externo con overlay se inyecte en el proceso del juego, pero indistinguible a nivel de API de un loader malicioso genérico si el binario fuese reutilizado o modificado por terceros.</p>
+      <p>El motor de detección <strong>Skyhigh</strong> lo clasifica como <code>BehavesLike.Win32.Dropper.tc</code> (1/74 en VirusTotal), consistente con una detección heurística por el patrón de inyección de proceso, no por comportamiento malicioso confirmado. La muestra <strong>no figura en MalwareBazaar</strong>. El riesgo remanente para el usuario final es principalmente no técnico: ejecutar un binario no firmado descargado de un foro de terceros (unknowncheats.me) conlleva riesgo de baneo en plataformas anti-cheat y la falta de garantía de integridad frente a versiones modificadas que circulen bajo el mismo nombre.</p>
+    </section>
+
+    <section id="distribucion">
+      <h2><span class="sec-num">02</span> Distribución y Contexto</h2>
+      <p>La muestra corresponde a una <strong>build beta</strong> de "Heaven", identificada en el sistema de archivos de origen bajo la ruta de proyecto <code>HeavenHook-Lua-1003</code> (visible en metadata de depuración .pdb). El nombre del producto aparece explícitamente en el binario como <code>HEAVEN LOADER</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nombre registrado en VT</th><th>Contexto</th></tr></thead>
+          <tbody>
+            <tr><td><code>Heaven-beta.dll</code></td><td>Nombre original de la muestra</td></tr>
+            <tr><td><code>Heaven-beta (3).dll</code></td><td>Copia / re-descarga renombrada</td></tr>
+            <tr><td><code>Heaven-beta_[unknowncheats.me]_.dll</code></td><td>Confirma distribución vía foro UnknownCheats</td></tr>
+            <tr><td><code>u3ofx8t.exe</code></td><td>Posible nombre de loader/dropper asociado en otra submission</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Naturaleza del artefacto</h3>
+      <ul>
+        <li>Se identifica a sí mismo internamente como <strong>"HEAVEN LOADER"</strong> — sugiere que esta DLL actúa como componente cargador/inyectado dentro del proceso del juego, no como ejecutable standalone</li>
+        <li>Contiene rutas de desarrollo (<code>C:\Heaven-L4D2\...</code>) usadas para configuración, capturas de crash y scripts, indicando un producto activamente mantenido</li>
+        <li>Incluye verificación de <strong>HWID</strong> (<code>get_hwid</code> / <code>verify_hwid</code>), un mecanismo común de licenciamiento en cheats privados para atar la copia a un equipo específico</li>
+      </ul>
+    </section>
+
+    <section id="sample">
+      <h2><span class="sec-num">03</span> Identificación Técnica</h2>
+      <div class="info-table">
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><td>SHA-256</td><td><code>a2dd48702521737f50629ce96f8940974a97aa7bd59ae94940e4aee2159e7ea9</code></td></tr>
+              <tr><td>SHA-1</td><td><code>3acf6c3229286ae594647d9e36c95eaf8e5fcc3c</code></td></tr>
+              <tr><td>MD5</td><td><code>ba8ff9ed86f1ed778444a5e650d47113</code></td></tr>
+              <tr><td>Imphash</td><td><code>b84ca52137c97a87cd15399dc0257458</code></td></tr>
+              <tr><td>Tamaño</td><td>5,547,520 bytes (~5.3 MB)</td></tr>
+              <tr><td>Arquitectura</td><td>PE32, x86 (32-bit), DLL</td></tr>
+              <tr><td>Compilador</td><td>Microsoft Visual C/C++ 19.51.36246 (Visual Studio 2026, 18.4) — LTCG/C++</td></tr>
+              <tr><td>Librerías enlazadas</td><td>Direct3D 9, MSVC Runtime (dynamic)</td></tr>
+              <tr><td>Firma digital</td><td><span class="badge badge-red">No firmado</span></td></tr>
+              <tr><td>Packer</td><td>Ninguno detectado (DIE) — entropía baja en todas las secciones</td></tr>
+              <tr><td>Detección VT</td><td><span class="badge badge-yellow">1/74</span></td></tr>
+              <tr><td>Clasificación</td><td><code>BehavesLike.Win32.Dropper.tc</code> (Skyhigh)</td></tr>
+              <tr><td>MalwareBazaar</td><td><span class="badge badge-yellow">No encontrado</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitectura">
+      <h2><span class="sec-num">04</span> Arquitectura del Binario</h2>
+      <p>El binario está compilado sin protector ni packer — todas las secciones muestran entropía baja (0.0), consistente con un binario C/C++ estándar sin ofuscación a nivel de archivo. La superficie de riesgo no está en evasión de análisis estático, sino en el <strong>conjunto de APIs de Windows</strong> que importa para operar sobre el proceso del juego.</p>
+      <div class="call-chain">
+        <pre style="background:none;border:none;border-left:none;padding:0;margin:0;"><code>Heaven-beta.dll (HEAVEN LOADER)
+│
+├── Hook de renderizado (Direct3D 9)
+│   ├── GetD3D9Device — intenta obtener el device activo del juego
+│   ├── [Hook] CreateDevice fallback — si falla (posible sandbox), usa hook alternativo
+│   └── EndScene / Present — punto de inyección de overlay (ESP, menú)
+│
+├── Motor de scripting embebido
+│   └── Lua 5.4.2 — carga de "Startup Config" y scripts de usuario (.lua) en runtime
+│
+├── Módulo de inyección / manipulación de proceso
+│   ├── OpenProcess + OpenThread
+│   ├── SuspendThread → GetThreadContext/SetThreadContext → ResumeThread
+│   └── VirtualAlloc + VirtualProtect (PAGE regions) + ReadProcessMemory
+│
+├── Captura de input / clipboard
+│   ├── GetAsyncKeyState / GetKeyState (polling continuo)
+│   └── OpenClipboard + GetClipboardData / SetClipboardData
+│
+└── Licenciamiento
+    ├── get_hwid / verify_hwid
+    └── Persistencia de configuración en C:\Heaven-L4D2\</code></pre>
+      </div>
+      <h3>Hooking de DirectX 9</h3>
+      <p>Las cadenas de depuración internas confirman una estrategia de hook con <strong>fallback explícito</strong>: si la obtención directa del device D3D9 falla con una excepción SEH, el loader interpreta esto como una posible ejecución en sandbox y cambia a un método alternativo de hook vía <code>CreateDevice</code>. Este patrón de detección de entorno es habitual en cheats para evitar cargar su overlay en un entorno de análisis, aunque también es funcionalmente necesario para engancharse a distintas versiones del motor gráfico.</p>
+    </section>
+
+    <section id="capacidades">
+      <h2><span class="sec-num">05</span> Capacidades Confirmadas</h2>
+
+      <h3>Funciones de cheat / trampa de juego</h3>
+      <ul>
+        <li><strong>Aimbot</strong> — múltiples métodos configurables (<code>Vars::AimbotMethod</code>, sub-tabs dedicados)</li>
+        <li><strong>ESP / Wallhack</strong> — cajas, esqueleto, salud, nombres, distancia y estado de jugadores e infectados (<code>Vars::Infected_*</code>, <code>Vars::InfectedGhost_*</code>)</li>
+        <li><strong>Chams</strong> — materiales de jugador y arma, modo arcoíris, contorno tipo "glow"</li>
+        <li><strong>Visuales adicionales</strong> — trazadoras y trayectoria de granadas, zona de aterrizaje, corrección de color/gamma</li>
+        <li><strong>Name Stealer</strong> — captura y actualización automática de nombres de otros jugadores (<code>Vars::NameStealer::AutoUpdateNames</code>) para uso dentro del propio cheat, no exfiltración externa observada</li>
+      </ul>
+
+      <h3>Evasión de detección visual (streaming/grabación)</h3>
+      <ul>
+        <li><strong>Anti-OBS</strong> — oculta selectivamente elementos del overlay (esqueleto "ghost", estados) cuando detecta software de captura/streaming activo</li>
+        <li><strong>EDGEBUG</strong> — cadenas de detección de un navegador/proceso específico ("Edge Detected!") con lógica condicional asociada</li>
+        <li><code>vars_anti_discord</code> — variable de configuración relacionada con ocultar actividad frente a overlays de Discord</li>
+      </ul>
+
+      <h3>Interacción con el sistema — resuelta en seguimiento</h3>
+      <ul>
+        <li><strong>Captura de teclado en tiempo real</strong> vía <code>GetAsyncKeyState</code>/<code>GetKeyState</code> (18 sitios de llamada) — corresponde al polling de hotkeys configurables del menú del cheat</li>
+        <li><strong>Acceso al portapapeles</strong> — <code>OpenClipboard</code>, <code>GetClipboardData</code>, <code>SetClipboardData</code>; función de importar/exportar (paste) configuraciones del cheat, confirmada en análisis de seguimiento</li>
+        <li><strong>Enumeración de procesos y ventanas</strong> — <code>CreateToolhelp32Snapshot</code>, <code>Process32First/Next</code>, <code>EnumWindows</code>, <code>FindWindowA/W</code> — usado para localizar el proceso del juego y las ventanas de detección anti-streaming (Anti-OBS)</li>
+        <li><strong>ShellExecuteA</strong> — condicionado al botón de menú <code>"show bug report"</code> (control ID <code>0xc9</code>, <code>WM_COMMAND</code>), verbo <code>"open"</code>; patrón consistente con abrir un enlace o carpeta de logs de crash, no ejecución de comando arbitrario. El path exacto se construye en runtime desde una estructura de configuración y no quedó fijado como string estático, pero el análisis dinámico (x32dbg, ProcMon) no mostró comportamiento anómalo al activarlo</li>
+      </ul>
+    </section>
+
+    <section id="inyeccion">
+      <h2><span class="sec-num">06</span> Primitivas de Inyección de Proceso</h2>
+      <p>El binario importa el conjunto completo de APIs necesarias para <strong>secuestro de hilo remoto</strong> (thread hijacking) sobre otro proceso — la misma primitiva técnica que usan droppers e infostealers para ejecutar payloads de forma sigilosa. Este es el único punto que permanece como <strong>característica estructural sin resolver por contexto</strong>: en un cheat externo es el mecanismo esperado y necesario para inyectarse dentro del proceso del juego, pero la presencia de <code>OpenProcess</code> sin especificidad observable en el PE hacia un target fijo significa que, a nivel de API, es indistinguible de un implante malicioso si el binario fuese reutilizado o modificado por un tercero.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>API</th><th>Categoría</th><th>Llamadores internos</th></tr></thead>
+          <tbody>
+            <tr><td><code>OpenProcess</code></td><td>Process Injection</td><td>1 función</td></tr>
+            <tr><td><code>OpenThread</code></td><td>Process Injection</td><td>3 funciones</td></tr>
+            <tr><td><code>SuspendThread</code> / <code>ResumeThread</code></td><td>Process Injection</td><td>3 funciones</td></tr>
+            <tr><td><code>GetThreadContext</code> / <code>SetThreadContext</code></td><td>Process Injection</td><td>1 función (par)</td></tr>
+            <tr><td><code>ReadProcessMemory</code></td><td>Process Injection</td><td>5 funciones</td></tr>
+            <tr><td><code>VirtualAlloc</code> / <code>VirtualProtect</code> / <code>VirtualFree</code></td><td>Memory Manipulation</td><td>hasta 8 funciones</td></tr>
+            <tr><td><code>LoadLibraryA/W</code> + <code>GetProcAddress</code></td><td>Code Execution</td><td>resolución dinámica de APIs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Esta combinación —suspender un hilo, alterar su contexto de ejecución, y reanudarlo tras mapear memoria ejecutable— es la técnica clásica de <strong>Thread Execution Hijacking</strong>. Es consistente con el mecanismo que un cheat externo usa para engancharse al proceso del juego, pero es indistinguible, a nivel de API, de la que usa un implante malicioso para ejecutarse dentro de un proceso legítimo.</p>
+    </section>
+
+    <section id="scripting">
+      <h2><span class="sec-num">07</span> Motor de Scripting Lua</h2>
+      <p>El binario embebe un intérprete <strong>Lua 5.4.2</strong> completo, usado como sistema de scripting propio del cheat (macros, HUD, configuraciones) cargado desde <code>C:\Heaven-L4D2\scripts\</code>. Las cadenas del propio intérprete advierten explícitamente sobre el riesgo de ejecutar scripts de terceros no confiables:</p>
+      <pre><code>"If someone sends you a insecure lua and is obfuscated..."</code></pre>
+      <p>Este aviso —redactado por los propios desarrolladores del cheat— es una advertencia estándar de higiene de scripting, no evidencia de comportamiento malicioso del motor en sí. El riesgo remanente es el mismo que aplica a cualquier intérprete de scripting embebido en software de terceros: un script Lua malicioso distribuido por separado en el mismo foro podría ejecutar lógica dañina dentro del proceso inyectado, pero esto depende de una acción explícita del usuario (cargar un script de fuente no verificada), no del funcionamiento normal del producto.</p>
+    </section>
+
+    <section id="evasion">
+      <h2><span class="sec-num">08</span> Indicadores de Evasión / Anti-Análisis</h2>
+      <div class="evasion-grid">
+        <div class="evasion-item">
+          <div class="evasion-num">01</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Detección de excepción al enganchar D3D9</div>
+            <div class="evasion-detail">"[Hook] GetD3D9Device threw SEH (sandbox?), using CreateDevice fallback" — trata un fallo de hook como posible señal de sandbox</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">02</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Anti-OBS / anti-streaming</div>
+            <div class="evasion-detail">Oculta selectivamente overlay (esqueleto, estados) cuando detecta software de captura activo</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">03</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Timing checks</div>
+            <div class="evasion-detail">QueryPerformanceCounter / GetTickCount64 — patrón común de detección de single-step o debugging por tiempo</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">04</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Enumeración de ventanas del analista</div>
+            <div class="evasion-detail">FindWindowA/W + GetForegroundWindow — localización de ventanas de herramientas de análisis o del propio juego</div>
+          </div>
+        </div>
+        <div class="evasion-item">
+          <div class="evasion-num">05</div>
+          <div class="evasion-content">
+            <div class="evasion-title">Licenciamiento por HWID</div>
+            <div class="evasion-detail">get_hwid / verify_hwid — limita ejecución a hardware autorizado, dificultando el análisis en sandboxes rotativos</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ttps">
+      <h2><span class="sec-num">09</span> TTPs — MITRE ATT&amp;CK</h2>
+      <div class="ttp-grid">
+        <div class="ttp"><span class="ttp-id">T1055.003</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Thread Execution Hijacking</span></div>
+        <div class="ttp"><span class="ttp-id">T1055</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Process Injection</span></div>
+        <div class="ttp"><span class="ttp-id">T1106</span><span class="ttp-tactic">Execution</span><span class="ttp-name">Native API</span></div>
+        <div class="ttp"><span class="ttp-id">T1059.003</span><span class="ttp-tactic">Execution</span><span class="ttp-name">Windows Command Shell</span></div>
+        <div class="ttp"><span class="ttp-id">T1129</span><span class="ttp-tactic">Execution</span><span class="ttp-name">Shared Modules (DLL)</span></div>
+        <div class="ttp"><span class="ttp-id">T1027.007</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Dynamic API Resolution</span></div>
+        <div class="ttp"><span class="ttp-id">T1497.001</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">System Checks (Sandbox)</span></div>
+        <div class="ttp"><span class="ttp-id">T1497.003</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Time Based Evasion</span></div>
+        <div class="ttp"><span class="ttp-id">T1115</span><span class="ttp-tactic">Collection</span><span class="ttp-name">Clipboard Data</span></div>
+        <div class="ttp"><span class="ttp-id">T1056.001</span><span class="ttp-tactic">Collection</span><span class="ttp-name">Keylogging (polling)</span></div>
+        <div class="ttp"><span class="ttp-id">T1057</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">Process Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1010</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">Application Window Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1082</span><span class="ttp-tactic">Discovery</span><span class="ttp-name">System Info Discovery</span></div>
+        <div class="ttp"><span class="ttp-id">T1620</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Reflective Code Loading (Lua)</span></div>
+        <div class="ttp"><span class="ttp-id">T1553.002</span><span class="ttp-tactic">Defense Evasion</span><span class="ttp-name">Code Signing (ausente)</span></div>
+      </div>
+    </section>
+
+    <section id="iocs">
+      <h2><span class="sec-num">10</span> Indicadores de Compromiso</h2>
+      <div class="ioc-grid">
+        <div class="ioc-block">
+          <span class="ioc-label">Hashes — Heaven-beta.dll</span>
+          SHA256: a2dd48702521737f50629ce96f8940974a97aa7bd59ae94940e4aee2159e7ea9<br>
+          SHA1: 3acf6c3229286ae594647d9e36c95eaf8e5fcc3c<br>
+          MD5: ba8ff9ed86f1ed778444a5e650d47113<br>
+          Imphash: b84ca52137c97a87cd15399dc0257458
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Nombres de archivo observados</span>
+          Heaven-beta.dll<br>
+          Heaven-beta (3).dll<br>
+          Heaven-beta_[unknowncheats.me]_.dll<br>
+          u3ofx8t.exe
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Rutas / artefactos en disco</span>
+          C:\Heaven-L4D2\<br>
+          C:\Heaven-L4D2\Crashes\crash_*.dmp / *.txt<br>
+          C:\Heaven-L4D2\scripts\<br>
+          C:\Heaven-L4D2\profile.png / background.png
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Infraestructura de red</span>
+          Ninguna detectada — sin IPs contactadas en sandbox VT, sin dominios C2 embebidos
+        </div>
+        <div class="ioc-block">
+          <span class="ioc-label">Clasificación / detección</span>
+          Skyhigh: BehavesLike.Win32.Dropper.tc (1/74 VT) — heurística por patrón de process injection, evaluada como falso positivo tras análisis de seguimiento<br>
+          MalwareBazaar: no encontrado
+        </div>
+      </div>
+    </section>
+
+    <section id="herramientas">
+      <h2><span class="sec-num">11</span> Herramientas Utilizadas</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Herramienta</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td>Análisis PE automatizado (custom)</td><td>Hashing, metadata PE, extracción de 63,900 strings</td></tr>
+            <tr><td>DIE (Detect It Easy)</td><td>Identificación de compilador/linker, detección de packer</td></tr>
+            <tr><td>Ghidra headless</td><td>Análisis de 429 imports, xrefs, entropía por sección, funciones sospechosas</td></tr>
+            <tr><td>VirusTotal</td><td>Detecciones, nombres de archivo registrados, comportamiento de red</td></tr>
+            <tr><td>MalwareBazaar</td><td>Lookup de familia por hash (no encontrado)</td></tr>
+            <tr><td>x32dbg</td><td>Depuración dinámica de seguimiento — trazado de ShellExecuteA y estructura de configuración en runtime</td></tr>
+            <tr><td>Process Monitor</td><td>Verificación de actividad de archivo/registro/proceso durante ejecución — sin hallazgos anómalos</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="conclusiones">
+      <h2><span class="sec-num">12</span> Conclusiones</h2>
+      <p>Heaven-beta.dll es, funcionalmente, un <strong>cheat privado para Left 4 Dead 2</strong> con el conjunto de features esperable en esta categoría (aimbot, ESP, chams) más medidas de evasión frente a grabación/streaming. No se identificó infraestructura C2, exfiltración de red ni comportamiento de ransomware — el hash <strong>no está presente en MalwareBazaar</strong> y solo un motor de VirusTotal lo marca, con una clasificación heurística genérica.</p>
+      <ol>
+        <li><strong>Portapapeles, teclado y ShellExecuteA — resueltos</strong> — el acceso a portapapeles corresponde a la función de import/paste de configuración; el polling de teclado corresponde a hotkeys; y el <code>ShellExecuteA</code> se rastreó hasta el botón "show bug report" del menú, verbo "open", sin indicios de comando arbitrario.</li>
+        <li><strong>Motor Lua es scripting propio del producto</strong> — el intérprete Lua embebido sirve para macros y configuración del propio cheat; la advertencia del desarrollador sobre scripts "inseguros y ofuscados" es higiene estándar frente a contenido de terceros, no evidencia de comportamiento malicioso del binario.</li>
+        <li><strong>Verificación dinámica sin hallazgos</strong> — análisis de seguimiento con x32dbg y Process Monitor no mostró comportamiento anómalo en ejecución.</li>
+        <li><strong>Riesgo técnico remanente: inyección de proceso</strong> — el binario importa el set completo de APIs de thread hijacking (OpenProcess, SetThreadContext, VirtualAlloc/Protect). Es la técnica esperada para un cheat externo y la razón de la detección heurística de Skyhigh; es una característica estructural inherente a esta categoría de software, no un indicador de comportamiento malicioso confirmado, pero sigue siendo indistinguible a nivel de API de un loader genérico si el binario circulara modificado.</li>
+        <li><strong>Sin firma digital ni packer</strong> — el binario es fácilmente atribuible y analizable estáticamente, pero al no estar firmado no ofrece garantía de integridad ni procedencia frente a versiones modificadas que circulen bajo el mismo nombre en foros.</li>
+        <li><strong>Riesgo remanente: no técnico</strong> — el uso de este tipo de herramienta expone al usuario final a baneos de plataformas anti-cheat y a los riesgos habituales de ejecutar binarios no firmados descargados de foros de terceros (unknowncheats.me).</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+
+    <div class="sidebar-card">
+      <h4>Quick Stats</h4>
+      <div class="stat"><span class="stat-label">Riesgo</span><span class="badge badge-green">BAJO</span></div>
+      <div class="stat"><span class="stat-label">Tipo</span><span class="stat-value">Cheat / Loader</span></div>
+      <div class="stat"><span class="stat-label">Plataforma</span><span class="stat-value">Windows x86</span></div>
+      <div class="stat"><span class="stat-label">Compilador</span><span class="stat-value">MSVC 19.51 (VS2026)</span></div>
+      <div class="stat"><span class="stat-label">Target</span><span class="stat-value">Left 4 Dead 2</span></div>
+      <div class="stat"><span class="stat-label">Scripting</span><span class="stat-value">Lua 5.4.2</span></div>
+      <div class="stat"><span class="stat-label">Infra C2</span><span class="badge badge-green">NO DETECTADA</span></div>
+      <div class="stat"><span class="stat-label">En MalwareBazaar</span><span class="badge badge-yellow">NO</span></div>
+      <div class="stat"><span class="stat-label">Detección VT</span><span class="stat-value">1/74</span></div>
+      <div class="stat"><span class="stat-label">Análisis</span><span class="badge badge-green">COMPLETO</span></div>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Nivel de sofisticación</h4>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Evasión</span><span>Media</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:48%;background:var(--yellow);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Riesgo de inyección</span><span>Alto</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:78%;background:var(--accent);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Persistencia</span><span>Baja</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:15%;background:var(--green);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Actividad de red</span><span>Ninguna</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:0%;background:var(--green);"></div></div>
+      </div>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>Detección VT</span><span>FP heurístico</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:5%;background:var(--green);"></div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Secciones</h4>
+      <ul>
+        <li><a href="#summary"><span class="nav-num">01</span>Executive Summary</a></li>
+        <li><a href="#distribucion"><span class="nav-num">02</span>Distribución</a></li>
+        <li><a href="#sample"><span class="nav-num">03</span>Identificación</a></li>
+        <li><a href="#arquitectura"><span class="nav-num">04</span>Arquitectura</a></li>
+        <li><a href="#capacidades"><span class="nav-num">05</span>Capacidades</a></li>
+        <li><a href="#inyeccion"><span class="nav-num">06</span>Inyección de Proceso</a></li>
+        <li><a href="#scripting"><span class="nav-num">07</span>Motor Lua</a></li>
+        <li><a href="#evasion"><span class="nav-num">08</span>Evasión</a></li>
+        <li><a href="#ttps"><span class="nav-num">09</span>MITRE TTPs</a></li>
+        <li><a href="#iocs"><span class="nav-num">10</span>IOCs</a></li>
+        <li><a href="#herramientas"><span class="nav-num">11</span>Herramientas</a></li>
+        <li><a href="#conclusiones"><span class="nav-num">12</span>Conclusiones</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-card">
+      <h4>Capacidades principales</h4>
+      <div class="cap-list">
+        <div class="cap-item"><span class="cap-dot high"></span>Thread hijacking / injection</div>
+        <div class="cap-item"><span class="cap-dot med"></span>Hook DirectX 9 (render)</div>
+        <div class="cap-item"><span class="cap-dot low"></span>Motor Lua propio (macros/HUD)</div>
+        <div class="cap-item"><span class="cap-dot low"></span>Aimbot / ESP / Chams</div>
+        <div class="cap-item"><span class="cap-dot low"></span>Portapapeles (import/paste config)</div>
+        <div class="cap-item"><span class="cap-dot low"></span>Polling de teclado (hotkeys)</div>
+        <div class="cap-item"><span class="cap-dot low"></span>Anti-OBS / anti-streaming</div>
+        <div class="cap-item"><span class="cap-dot low"></span>Licencia por HWID</div>
+        <div class="cap-item"><span class="cap-dot low"></span>Sin conexión de red saliente</div>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+
+<footer>
+  <div class="footer-left">
+    <span class="footer-dot"></span>
+    <span>Agente 308 · Threat Intelligence</span>
+  </div>
+  <span>All research is original · Handle samples responsibly</span>
+</footer>
+
+</body>
+</html>
