@@ -545,7 +545,7 @@
       </script>
       <div class="meta-row">
         <span class="tlp tlp-white">TLP:WHITE</span>
-        <span class="severity-safe">● BAJO</span>
+        <span class="severity-safe">● CLEAN</span>
         <span class="date">2026-07-17 · Agente 308</span>
       </div>
       <h1 class="report-title">Heaven-beta<span>.dll</span></h1>
@@ -578,7 +578,7 @@
     <section id="summary">
       <h2><span class="sec-num">01</span> Executive Summary</h2>
       <div class="summary-box">
-        <p><strong>Heaven-beta.dll</strong> es una DLL x86 de ~5.3 MB, no firmada, correspondiente a <strong>"Heaven"</strong> — un cheat privado para <strong>Left 4 Dead 2</strong> (motor Source) con funciones típicas de esta categoría: aimbot, ESP/wallhack (cajas, esqueleto, salud), chams de armas y jugadores, triggers y visuales anti-detección ("Anti-OBS"). El binario se distribuye como muestra beta en foros de la escena de cheating, incluyendo <strong>unknowncheats.me</strong>, según los nombres registrados en VirusTotal.</p>
+        <p><strong>Heaven-beta.dll</strong> es una DLL x86 de ~5.3 MB, no firmada, correspondiente a <strong>"Heaven"</strong> — un cheat para <strong>Left 4 Dead 2</strong> (motor Source) con funciones típicas de esta categoría: aimbot, ESP/wallhack (cajas, esqueleto, salud), chams de armas y jugadores, triggers y visuales anti-detección ("Anti-OBS"). El binario se distribuye como muestra beta en foros de la escena de cheating, incluyendo <strong>unknowncheats.me</strong>, según los nombres registrados en VirusTotal.</p>
       </div>
       <p>A diferencia de un infostealer o RAT clásico, esta muestra <strong>no contactó infraestructura de red</strong> durante el análisis dinámico ni contiene URLs de C2 embebidas — su superficie técnica proviene de las primitivas que usa para operar como cheat externo: <strong>inyección de hilo remoto</strong> (OpenProcess/OpenThread + SetThreadContext), <strong>hooking de DirectX 9</strong> sobre el proceso del juego, un <strong>intérprete Lua 5.4 embebido</strong> para scripting de configuraciones propias del cheat, y funciones de <strong>captura de portapapeles y teclado</strong> ligadas a features de import/paste de configuración y hotkeys del menú.</p>
       <p>Un análisis de seguimiento resolvió los tres puntos que motivaban la clasificación inicial de riesgo alto: (1) el acceso al <strong>portapapeles</strong> corresponde a la función de importar/pegar configuraciones del cheat; (2) el motor <strong>Lua</strong> es el sistema de scripting propio del producto (macros, HUD), no un vector de carga de payloads externos como mecanismo primario; y (3) la llamada a <strong>ShellExecuteA</strong>, inicialmente sin contexto, se rastreó hasta el botón de menú <code>"show bug report"</code> (verbo <code>"open"</code>), consistente con abrir un enlace o carpeta de logs de crash. Verificación dinámica adicional con <strong>x32dbg y Process Monitor</strong> no mostró comportamiento anómalo. El punto que permanece como característica estructural, no resuelta ni resoluble por contexto, es que el binario importa el <strong>conjunto completo de APIs de thread hijacking</strong> — necesario para que cualquier cheat externo con overlay se inyecte en el proceso del juego, pero indistinguible a nivel de API de un loader malicioso genérico si el binario fuese reutilizado o modificado por terceros.</p>
