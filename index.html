@@ -589,7 +589,7 @@
       <div class="profile-card-body">
         <div class="pstat">
           <span class="pstat-label">Reportes publicados</span>
-          <span class="pstat-value blue">5</span>
+          <span class="pstat-value blue">6</span>
         </div>
         <div class="pstat">
           <span class="pstat-label">Familias cubiertas</span>
@@ -602,7 +602,7 @@
         <div class="profile-divider"></div>
         <div class="pstat">
           <span class="pstat-label">Análisis más reciente</span>
-          <span class="pstat-value">Unicore.exe</span>
+          <span class="pstat-value">PS Dropper · auth-id-browser</span>
         </div>
         <div class="pstat">
           <span class="pstat-label">Riesgo máximo reportado</span>
@@ -626,7 +626,7 @@
   <div class="section-header">
     <span class="section-num">01</span>
     <h2 class="section-title">Threat Intelligence Reports</h2>
-    <span class="section-count">5 reportes</span>
+    <span class="section-count">6 reportes</span>
   </div>
   <div class="report-grid">
 
@@ -671,6 +671,28 @@
       </div>
       <div class="card-footer">
         <span class="card-date">2026 · Campaña activa</span>
+        <span class="card-link">Ver reporte <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
+      </div>
+    </a>
+
+    <a href="powershell-dropper-authidbrowser.html" class="report-card high">
+      <div class="card-top">
+        <div><div class="card-meta">
+          <span class="card-severity sev-high">ALTO</span>
+          <span class="card-type">Dropper PowerShell</span>
+        </div></div>
+        <div style="text-align:right">
+          <div class="card-score yellow">7.4</div>
+          <div class="card-score-label">RISK SCORE</div>
+        </div>
+      </div>
+      <div class="card-title"><span>PowerShell Dropper</span> · auth-id-browser.info</div>
+      <p class="card-desc">Script PowerShell ofuscado en 3 capas (XOR + Base64) que descarga 7-Zip legítimo y un ZIP cifrado desde su C2 para ejecutar un info-stealer genérico. Reconocimiento activo confirmó infraestructura bulletproof protegida por WAF; la campaña específica fue neutralizada por el operador (burned infrastructure).</p>
+      <div class="card-tags">
+        <span class="card-tag">PowerShell</span><span class="card-tag">XOR + Base64</span><span class="card-tag">Bulletproof Hosting</span><span class="card-tag">WAF</span><span class="card-tag">Burned Infra</span>
+      </div>
+      <div class="card-footer">
+        <span class="card-date">2026 · Campaña neutralizada</span>
         <span class="card-link">Ver reporte <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6 2l4 4-4 4"/></svg></span>
       </div>
     </a>
